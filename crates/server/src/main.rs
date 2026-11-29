@@ -1866,6 +1866,50 @@ async fn handle_mean(
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
+struct LineAnglesSpecific {
+    /// Rays from the point on the line: 1 (two angles, x = 180 − a) or
+    /// 2 (three angles, x = 180 − (a + b)). Default 1.
+    #[serde(default)]
+    rays: Option<u32>,
+}
+
+impl LineAnglesSpecific {
+    fn build(self, shared: SharedParams) -> Result<(OutputFormat, WorksheetParams)> {
+        Ok(shared.fold(
+            WorksheetType::LineAngles { rays: self.rays.unwrap_or(1) },
+            ANGLE_ROW_PROBLEMS,
+            1,
+        ))
+    }
+}
+
+/// Angles on a straight line
+///
+/// Rays from a point on a straight line split its 180° into angles;
+/// all but one are given, the student finds x: 180° − a with one ray,
+/// 180° − (a + b) with two.
+#[utoipa::path(
+    get,
+    path = "/api/worksheets/line-angles",
+    operation_id = "line-angles",
+    params(SharedParams, LineAnglesSpecific),
+    responses(
+        (status = 200, response = WorksheetFile),
+        (status = 400, response = InvalidParams),
+    ),
+    tag = "worksheets",
+)]
+async fn handle_line_angles(
+    State(s): State<Arc<AppState>>,
+    Query(shared): Query<SharedParams>,
+    Query(p): Query<LineAnglesSpecific>,
+    headers: HeaderMap,
+) -> Response {
+    render(&s, "line-angles", p.build(shared), &headers)
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
 struct TriangleAnglesSpecific {
     /// Every angle is a multiple of this: 1, 5 or 10. Default 5.
     #[serde(default)]
@@ -1884,15 +1928,15 @@ impl TriangleAnglesSpecific {
                 step: self.step.unwrap_or(5),
                 right: self.right.unwrap_or(false),
             },
-            TRIANGLE_ANGLES_PROBLEMS,
+            ANGLE_ROW_PROBLEMS,
             1,
         ))
     }
 }
 
-/// Triangle-angle problems that fill one page: one column of 5 rows,
-/// each a figure with room beside it for two written sums.
-const TRIANGLE_ANGLES_PROBLEMS: u32 = 5;
+/// Angle-sheet problems that fill one page: one column of 5 rows, each
+/// a figure with room beside it for the written sums.
+const ANGLE_ROW_PROBLEMS: u32 = 5;
 
 /// Angles in a triangle
 ///
@@ -2406,6 +2450,7 @@ fn api_routes() -> OpenApiRouter<Arc<AppState>> {
         .routes(routes!(handle_decimal_multiply))
         .routes(routes!(handle_order_of_ops))
         .routes(routes!(handle_mean))
+        .routes(routes!(handle_line_angles))
         .routes(routes!(handle_triangle_angles))
 }
 
@@ -2689,6 +2734,7 @@ mod tests {
             "decimal-multiply",
             "order-of-ops",
             "mean",
+            "line-angles",
             "triangle-angles",
         ];
         const DIVISION_KINDS: &[&str] = &["long-divide", "simple-divide", "mean"];
@@ -2743,6 +2789,7 @@ mod tests {
                 "decimal-multiply" => build!(DecimalMultiplySpecific),
                 "order-of-ops" => build!(OrderOfOpsSpecific),
                 "mean" => build!(MeanSpecific),
+                "line-angles" => build!(LineAnglesSpecific),
                 "triangle-angles" => build!(TriangleAnglesSpecific),
                 other => panic!("unknown kind {other}"),
             }

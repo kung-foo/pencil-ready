@@ -75,6 +75,8 @@ const ALIASES_EN: ReadonlyArray<Alias> = [
     { phrase: "division", kind: "simple-divide" },
     { phrase: "mean", kind: "mean" },
     { phrase: "average", kind: "mean" },
+    { phrase: "angles on a straight line", kind: "line-angles" },
+    { phrase: "supplementary angles", kind: "line-angles" },
     { phrase: "angles in a triangle", kind: "triangle-angles" },
     { phrase: "angle sum", kind: "triangle-angles" },
 ];
@@ -118,6 +120,7 @@ const ALIASES_NB: ReadonlyArray<Alias> = [
     { phrase: "divisjon", kind: "simple-divide" },
     { phrase: "gjennomsnitt", kind: "mean" },
     { phrase: "snitt", kind: "mean" },
+    { phrase: "nabovinkler", kind: "line-angles" },
     { phrase: "vinkler i en trekant", kind: "triangle-angles" },
     { phrase: "vinkelsummen", kind: "triangle-angles" },
 ];

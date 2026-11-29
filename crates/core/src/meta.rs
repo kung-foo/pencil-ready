@@ -106,6 +106,12 @@ fn instructions_en(ws: &WorksheetType) -> Option<&'static str> {
         WorksheetType::Mean { .. } => Some(
             "Find the mean (average) of each set: add the numbers, then divide by how many there are.",
         ),
+        WorksheetType::LineAngles { rays: 1 } => {
+            Some("Angles on a straight line add up to 180°. Subtract the angle you know from 180° to find x.")
+        }
+        WorksheetType::LineAngles { .. } => Some(
+            "Angles on a straight line add up to 180°. Add the angles you know, then subtract the sum from 180° to find x.",
+        ),
         WorksheetType::TriangleAngles { .. } => Some(
             "The angles in a triangle add up to 180°. Add the two angles you know, then subtract the sum from 180° to find x.",
         ),
@@ -168,6 +174,14 @@ fn instructions_nb(ws: &WorksheetType) -> Option<&'static str> {
         WorksheetType::Mean { .. } => Some(
             "Finn gjennomsnittet av hver tallrekke: legg sammen tallene, og del på hvor mange tall det er.",
         ),
+        WorksheetType::LineAngles { rays: 1 } => {
+            Some("Nabovinkler er til sammen 180°. Trekk vinkelen du kjenner fra 180° for å finne x.")
+        }
+        // Three angles are not a pair of nabovinkler, so name the rule
+        // itself.
+        WorksheetType::LineAngles { .. } => Some(
+            "Vinklene langs en rett linje er til sammen 180°. Legg sammen vinklene du kjenner, og trekk summen fra 180° for å finne x.",
+        ),
         WorksheetType::TriangleAngles { .. } => Some(
             "Vinkelsummen i en trekant er 180°. Legg sammen de to vinklene du kjenner, og trekk summen fra 180° for å finne x.",
         ),
@@ -205,6 +219,7 @@ fn title_nb(ws: &WorksheetType) -> &'static str {
         WorksheetType::OrderOfOperations { .. } => "Regnerekkefølge",
         WorksheetType::Mean { .. } => "Gjennomsnitt",
         WorksheetType::TriangleAngles { .. } => "Vinkler i en trekant",
+        WorksheetType::LineAngles { .. } => "Nabovinkler",
     }
 }
 
@@ -298,6 +313,8 @@ fn base_name(ws: &WorksheetType, form: Form) -> &'static str {
         (WorksheetType::Mean { .. }, Form::Slug) => "mean",
         (WorksheetType::TriangleAngles { .. }, Form::Title) => "Angles in a triangle",
         (WorksheetType::TriangleAngles { .. }, Form::Slug) => "angles-in-a-triangle",
+        (WorksheetType::LineAngles { .. }, Form::Title) => "Angles on a straight line",
+        (WorksheetType::LineAngles { .. }, Form::Slug) => "angles-on-a-straight-line",
     }
 }
 

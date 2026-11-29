@@ -817,6 +817,54 @@ square-vs-root rendering off `form` (forms 0–2 are square, 3–5 are
 root) and the per-form LHS layout off the same field — callers don't
 need to flag families separately.
 
+## Angles on a Straight Line
+
+Kind `line-angles`: rays from one point on a straight line split its
+180° into angles; all but one are given and the last is marked `x`.
+One ray: `x = 180° − a`, one written subtraction. Two rays:
+`x = 180° − (a + b)`, add then subtract — the same working as Angles in
+a Triangle, which this sheet leads into. The student lays the sums out
+in open space beside the figure.
+
+### Parameters
+
+- `rays: u32` — 1 (two angles) or 2 (three angles). Default 1.
+
+Levels: one angle given (one ray); two angles given (two rays). Whole
+degrees at both.
+
+### Problem generation
+
+1. Every angle set along the line (counter-clockwise from its right
+   half, so a set and its mirror image both occur): each angle at
+   least 25° (`MIN_ANGLE`), the middle of three at least 30°
+   (`MIN_MIDDLE_ANGLE`), none 90°, summing to 180. Narrower angles push
+   their label out of the figure's box (a narrow middle angle can point
+   straight up); 90° is its own idea (the square mark), and on one ray
+   `180 − 90` gives the answer away.
+2. Shuffle; take `num_problems`; pad with duplicates if needed.
+3. Per problem: which angle is `x`, and whether the rays point down
+   (25%).
+
+### Layout component
+
+```typst
+geometry-line-angles-problem((35, 145, 1, 0))                       // level 1, blank
+geometry-line-angles-problem((35, 45, 100, 1, 0), mode: "worked")  // level 2
+```
+
+`data` is `(..angles, unknown, flip)`. The row is the triangle sheet's
+(`geometry/_angle-row.typ`: figure left, open space for the hidden
+worked sums, `x = ____°` bottom-right, 5 per page). The figure
+(`line-figure`) keeps the line level; each angle gets an arc —
+alternating between two radii so neighbouring arcs read as separate
+angles, the narrowest angle on the larger one — and a label inside it
+along the bisector, pushed out for a narrow angle with the rays long
+enough to keep it inside the wedge. The line runs past everything
+drawn. The figure asserts it fits its box; the drawing lab
+(`crates/core/examples/triangle_lab.rs`) renders every candidate set
+to check it.
+
 ## Angles in a Triangle
 
 Kind `triangle-angles`: a triangle with two angles given and the third

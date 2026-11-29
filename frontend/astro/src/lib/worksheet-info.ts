@@ -58,7 +58,9 @@ export const WORKSHEET_SECTIONS: ReadonlyArray<{
     },
     {
         id: "geometry",
-        kinds: ["triangle-angles"],
+        // Angles on a line first: one subtraction from 180°, the step
+        // before the triangle's angle sum.
+        kinds: ["line-angles", "triangle-angles"],
     },
     {
         id: "preAlgebra",

@@ -30,6 +30,7 @@ mod prime_factors;
 mod rng;
 mod subtract;
 mod triangle_angles;
+mod line_angles;
 
 mod document;
 mod world;
@@ -37,6 +38,9 @@ mod world;
 pub use fraction_equiv::MissingSlot;
 pub use i18n::LocaleStrings;
 pub use world::Fonts;
+/// Angle sets the line-angles generator draws from; the drawing lab
+/// renders them all to check each fits its box.
+pub use line_angles::candidates as line_angles_candidates;
 
 use anyhow::{Result, bail};
 use serde::{Deserialize, Serialize};
@@ -443,6 +447,13 @@ pub enum WorksheetType {
         /// Layout of the division half of the scaffold.
         style: DivisionStyle,
     },
+    /// Angles on a straight line: rays from one point split its 180°;
+    /// all angles but one are given, find x. Problems encode
+    /// `[..angles, unknown, flip]`; see `line_angles.rs`.
+    LineAngles {
+        /// 1 (x = 180 − a) or 2 (x = 180 − (a + b)).
+        rays: u32,
+    },
     /// Angles in a triangle: two given, find the third. Problems encode
     /// `[a, b, c, unknown, apex, flip]`; see `triangle_angles.rs`.
     TriangleAngles {
@@ -549,6 +560,7 @@ impl WorksheetType {
             WorksheetType::OrderOfOperations { .. } => "order-of-ops-problem",
             WorksheetType::Mean { .. } => "mean-problem",
             WorksheetType::TriangleAngles { .. } => "geometry-triangle-angles-problem",
+            WorksheetType::LineAngles { .. } => "geometry-line-angles-problem",
         }
     }
 
@@ -755,12 +767,12 @@ impl WorksheetType {
                 ..
             } => mean::cell_size_cm(*count, *digits, *decimals, *style, max_digits),
 
-            // Triangle angles: one full-width row — figure, open space
-            // for two written sums, answer line — plus the separator
-            // inset on both axes.
-            WorksheetType::TriangleAngles { .. } => (
-                TRIANGLE_ANGLES_CELL_W + 2.0 * SEPARATOR_INSET_CM,
-                TRIANGLE_ANGLES_CELL_H + 2.0 * SEPARATOR_INSET_CM,
+            // Angle sheets: one full-width row — figure, open space for
+            // the written sums, answer line — plus the separator inset
+            // on both axes.
+            WorksheetType::TriangleAngles { .. } | WorksheetType::LineAngles { .. } => (
+                ANGLE_ROW_CELL_W + 2.0 * SEPARATOR_INSET_CM,
+                ANGLE_ROW_CELL_H + 2.0 * SEPARATOR_INSET_CM,
             ),
         }
     }
@@ -899,7 +911,7 @@ impl WorksheetType {
                 document::digit_count(count.max * hi)
             }
             // Angles are at most 3 digits (180 in the subtraction).
-            WorksheetType::TriangleAngles { .. } => 3,
+            WorksheetType::TriangleAngles { .. } | WorksheetType::LineAngles { .. } => 3,
         }
     }
 }
@@ -924,13 +936,14 @@ pub fn factor_pairs_default_problems(max_number: u32, primes: bool) -> u32 {
     4 * ((area_h / h).floor() as u32).max(1)
 }
 
-/// Triangle-angles row content, before the separator inset:
-/// `triangle-angles-worked` in cell-sizes.toml (17.6 × 3.6) less the
+/// Angle-sheet row content (`lib/problems/geometry/_angle-row.typ`),
+/// before the separator inset: `triangle-angles-worked` and
+/// `line-angles-worked` in cell-sizes.toml (17.6 × 3.6) less the
 /// fixture's own padding (`CELL_PADDING_CM`, 0.15 per side), which the
 /// separator inset replaces. 17.3 + the inset is the full 18cm content
 /// width; 3.3 + the inset (4.0) is what fits five rows on US Letter.
-const TRIANGLE_ANGLES_CELL_W: f32 = 17.3;
-const TRIANGLE_ANGLES_CELL_H: f32 = 3.3;
+const ANGLE_ROW_CELL_W: f32 = 17.3;
+const ANGLE_ROW_CELL_H: f32 = 3.3;
 
 /// GCF cell (`gcf-widest` in cell-sizes.toml).
 const GCF_CELL_W: f32 = 17.7;
@@ -1563,6 +1576,7 @@ impl Document {
             WorksheetType::OrderOfOperations { .. } => order_of_ops::generate(params)?,
             WorksheetType::Mean { .. } => mean::generate(params)?,
             WorksheetType::TriangleAngles { .. } => triangle_angles::generate(params)?,
+            WorksheetType::LineAngles { .. } => line_angles::generate(params)?,
         };
         let chrome = Chrome::from_params(params);
         let max_digits = sheet.worksheet.max_digits_bound();
@@ -2130,6 +2144,11 @@ fn validate_worksheet_params(params: &WorksheetParams) -> Result<()> {
                 bail!("step must be one of {:?}, got {step}", triangle_angles::STEPS);
             }
         }
+        WorksheetType::LineAngles { rays } => {
+            if !line_angles::RAYS.contains(rays) {
+                bail!("rays must be one of {:?}, got {rays}", line_angles::RAYS);
+            }
+        }
         WorksheetType::Mean { count, digits, .. } => {
             // Two values is a midpoint, not really an average. Past
             // MEAN_MAX_SCAFFOLD_COUNT the printed stack no longer fits,
@@ -2597,11 +2616,13 @@ mod tests {
         };
         assert_eq!(long_d3_rem.cell_size_cm(3), (5.0, 8.0));
 
-        // triangle-angles-worked: 17.6 × 3.6 less the fixture's 0.15cm
-        // padding per side, plus the 0.35cm separator inset per side.
-        let tri = WorksheetType::TriangleAngles { step: 5, right: false };
-        let (w, h) = tri.cell_size_cm(3);
-        assert!((w - 18.0).abs() < 1e-4 && (h - 4.0).abs() < 1e-4, "{w} × {h}");
+        // triangle-angles-worked / line-angles-worked: 17.6 × 3.6 less
+        // the fixture's 0.15cm padding per side, plus the 0.35cm
+        // separator inset per side.
+        for ws in [WorksheetType::TriangleAngles { step: 5, right: false }, WorksheetType::LineAngles { rays: 2 }] {
+            let (w, h) = ws.cell_size_cm(3);
+            assert!((w - 18.0).abs() < 1e-4 && (h - 4.0).abs() < 1e-4, "{ws:?}: {w} × {h}");
+        }
 
         // multiplication-drill-d1x1: 4.5 × 1.0
         let mult_drill = WorksheetType::MultiplicationDrill {

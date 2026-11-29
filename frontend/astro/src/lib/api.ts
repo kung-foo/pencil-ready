@@ -55,6 +55,7 @@ export const WORKSHEET_KINDS = [
     "decimal-multiply",
     "order-of-ops",
     "mean",
+    "line-angles",
     "triangle-angles",
 ] as const;
 export type WorksheetKind = (typeof WORKSHEET_KINDS)[number];
@@ -223,6 +224,11 @@ export type KindConfig =
           scaffold?: boolean;
       }
     | {
+          kind: "line-angles";
+          /** Concept-level preset id (see `lib/levels.ts`). */
+          level?: string;
+      }
+    | {
           kind: "triangle-angles";
           /** Concept-level preset id (see `lib/levels.ts`). */
           level?: string;
@@ -368,6 +374,7 @@ export function parseConfig(
                 level: s("level"),
             };
         case "order-of-ops":
+        case "line-angles":
         case "triangle-angles":
             return { ...shared, kind, level: s("level") };
         case "mean":

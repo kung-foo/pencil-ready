@@ -128,7 +128,10 @@ fn mean_fill(worksheet: &WorksheetType, row_height_cm: f32) -> f32 {
 }
 
 fn uses_separators(worksheet: &WorksheetType) -> bool {
-    matches!(worksheet, WorksheetType::Mean { .. } | WorksheetType::TriangleAngles { .. })
+    matches!(
+        worksheet,
+        WorksheetType::Mean { .. } | WorksheetType::TriangleAngles { .. } | WorksheetType::LineAngles { .. }
+    )
 }
 
 /// Format a ComponentOpts dict as a typst expression, emitting only
@@ -278,6 +281,11 @@ fn opts_body(
         // the answer line sits at the bottom of every cell on any paper.
         WorksheetType::TriangleAngles { right, .. } => format!(
             "variable: \"{var}\", right-label: {right}, height: {h}cm",
+            var = opts.variable,
+            h = row_height_cm - 2.0 * crate::SEPARATOR_INSET_CM,
+        ),
+        WorksheetType::LineAngles { .. } => format!(
+            "variable: \"{var}\", height: {h}cm",
             var = opts.variable,
             h = row_height_cm - 2.0 * crate::SEPARATOR_INSET_CM,
         ),
@@ -615,6 +623,7 @@ pub(crate) fn render_document(doc: &Document) -> Result<String> {
 #import "/lib/problems/expression/order-of-ops.typ": order-of-ops-problem
 #import "/lib/problems/statistics/mean.typ": mean-problem
 #import "/lib/problems/geometry/triangle-angles.typ": geometry-triangle-angles-problem
+#import "/lib/problems/geometry/line-angles.typ": geometry-line-angles-problem
 
 #set document(
   title: "{doc_title}",
