@@ -8,5 +8,5 @@ prerequisites:
 learning:
   - "Find a missing angle on a straight line as 180° minus the angles given."
   - "Tell from the picture whether the answer should be more or less than 90°."
-  - "Check an answer by adding the two angles back up to 180°."
+  - "Check an answer by adding all the angles back up to 180°."
 ---
