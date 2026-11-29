@@ -599,14 +599,3 @@ without server work.
 
 Logo, palette, and the pixel-pencil underline used on the web header
 are specced separately in [`pencilready-logo-spec.md`](./pencilready-logo-spec.md).
-
-## TODO
-
-- **Problem box width**: currently computed as
-  `max(2.2, digits * 0.55 + 0.6)` cm in `template.rs` — magic numbers
-  hand-tuned for the original Cascadia Code at 22pt. Per-cell
-  components use `em` correctly; the worksheet-level formula still
-  hard-codes `cm`. Worth deriving from measured font metrics the
-  next time we touch the template.
-- More worksheet types: decimal arithmetic, order of operations,
-  negative numbers, area/perimeter, unit conversion.
