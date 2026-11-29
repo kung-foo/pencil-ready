@@ -26,7 +26,9 @@
 //   mark: "arc" | "wedge" | "none". Angle marker style.
 //   mark-radius: arc / wedge radius. Default 1.3em. Capped per corner
 //     at 0.4 × the shorter adjacent side, so the markers at both ends
-//     of a short side can't meet (0.4 + 0.4 < 1).
+//     of a short side can't meet (0.4 + 0.4 < 1), and at 0.6 × the
+//     corner's distance to the opposite side, so a wide angle's arc in
+//     a flat triangle stays clear of it.
 //   right-square: draw a square marker on a *given* 90° angle. The
 //     unknown never gets one (it would give the answer away).
 //   right-label: also print "90°" beside that square. Default true;
@@ -142,9 +144,12 @@
         let e1 = _unit(_sub(V.at(j), V.at(i)))
         let e2 = _unit(_sub(V.at(k), V.at(i)))
         let shortest = calc.min(_len(_sub(V.at(j), V.at(i))), _len(_sub(V.at(k), V.at(i))))
-        (e1: e1, e2: e2, u: _unit(_add(e1, e2)), shortest: shortest)
+        // Distance from the vertex to the opposite side.
+        let (a, b) = (_sub(V.at(j), V.at(i)), _sub(V.at(k), V.at(i)))
+        let altitude = calc.abs(a.at(0) * b.at(1) - a.at(1) * b.at(0)) / _len(_sub(V.at(k), V.at(j)))
+        (e1: e1, e2: e2, u: _unit(_add(e1, e2)), shortest: shortest, altitude: altitude)
       })
-      let mark-rs = frames.map(f => calc.min(mark-r, 0.4 * f.shortest))
+      let mark-rs = frames.map(f => calc.min(mark-r, 0.4 * f.shortest, 0.6 * f.altitude))
       let d-in = range(3).map(i => {
         let r = _radius(lab-sizes.at(i))
         calc.max(mark-rs.at(i) + gap + r, (r + gap) / calc.sin(angles.at(i) / 2 * 1deg))
@@ -181,10 +186,16 @@
         let y = if flip { calc.min(..ys) } else { calc.max(..ys) }
         for i in base { labels.at(i).c.at(1) = y }
       }
-      let names = range(name-sizes.len()).map(i => (
-        c: _sub(V.at(i), _mul(frames.at(i).u, _radius(name-sizes.at(i)) + gap)),
-        size: name-sizes.at(i),
-      ))
+      // A name sits just outside its corner, or beyond the degree label
+      // when that label is outside too (both go along the outward
+      // bisector).
+      let names = range(name-sizes.len()).map(i => {
+        let r = _radius(name-sizes.at(i))
+        let d = if labelled.contains(i) and not inside.at(i) {
+          2 * _radius(lab-sizes.at(i)) + 2 * gap + r
+        } else { r + gap }
+        (c: _sub(V.at(i), _mul(frames.at(i).u, d)), size: name-sizes.at(i))
+      })
       // Every box is anchored to a vertex: centre = s·anchor + offset,
       // with offset independent of s (for fixed inside/outside choices;
       // capped marker radii make inside offsets mildly s-dependent, which
