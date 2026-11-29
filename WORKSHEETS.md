@@ -816,3 +816,63 @@ algebra-square-root-problem((0, 5, 4, 4, 21), opts: (variable: "x"))
 square-vs-root rendering off `form` (forms 0–2 are square, 3–5 are
 root) and the per-form LHS layout off the same field — callers don't
 need to flag families separately.
+
+## Angles in a Triangle
+
+Kind `triangle-angles`: a triangle with two angles given and the third
+marked `x`; the student finds it. The method is "add the two angles you
+know, then subtract the sum from 180°" — two written sums (vertical
+stacks), laid out by the student in open space beside the figure.
+
+### Parameters
+
+- `step: u32` — every angle is a multiple of this: 1, 5 or 10.
+  Default 5.
+- `right: bool` — one angle is always a given 90°, shown with both its
+  square mark and a `90°` label, and the unknown is one of the acute
+  angles. Without it, a right angle (when one comes up) shows only the
+  square, and the unknown can be the right angle. Default false.
+
+Levels: right triangles, multiples of 5; any triangle, multiples of 5;
+any triangle, whole degrees.
+
+### Problem generation
+
+1. Enumerate every distinct angle set `a ≤ b ≤ c` summing to 180, each
+   a multiple of `step`, between 15° and 140° (`MIN_ANGLE`,
+   `MAX_ANGLE`: narrower corners leave no room for the arc and label,
+   wider ones flatten the triangle to a sliver). With `right`: the sets
+   `{a, 90 − a, 90}`.
+2. Shuffle; take `num_problems`; pad with duplicates if the pool is
+   smaller (level 1 has seven sets).
+3. Per problem: shuffle the vertex order, pick the unknown (never the
+   90° with `right`), the base side (never opposite the smallest angle:
+   a tall, thin triangle shrinks to fit the wide cell) and whether the
+   apex points down (25%).
+
+### Layout component
+
+```typst
+geometry-triangle-angles-problem((90, 35, 55, 1, 2, 0))                 // blank
+geometry-triangle-angles-problem((115, 40, 25, 2, 0, 0), mode: "worked")
+```
+
+`data` is `(a, b, c, unknown, apex, flip)`. One full-width row: the
+figure on the left, open space for the two written sums in the middle,
+and `x = ____°` pinned bottom-right; hairline separators between rows,
+5 per page. The sums are rendered hidden in blank mode, so the open
+space is exactly the worked footprint; worked mode paints them; the
+answer key fills only the answer line (the figure keeps `x`). The
+`height` opt fills the row the grid laid out so the answer line sits at
+the bottom of every cell on either paper.
+
+The figure (`triangle-figure`) is drawn with native typst primitives.
+Geometry is in `geometry/_triangle-layout.typ`: vertices placed on a
+unit circle (the arc opposite each vertex spans twice its angle),
+rotated so the base is horizontal, scaled uniformly so figure + labels
+fill the box. Labels go inside the angle unless it is too narrow or two
+labels would collide, then outside; placement is sized from the
+answer's degree text so the blank sheet and the answer key match. A
+given right angle gets a square mark; the unknown never does. See
+SPEC.md → Drawn figures, and `crates/core/examples/triangle_lab.rs` for
+the options gallery and benchmarks.

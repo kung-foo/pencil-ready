@@ -29,6 +29,7 @@ mod factor_pairs;
 mod prime_factors;
 mod rng;
 mod subtract;
+mod triangle_angles;
 
 mod document;
 mod world;
@@ -442,6 +443,16 @@ pub enum WorksheetType {
         /// Layout of the division half of the scaffold.
         style: DivisionStyle,
     },
+    /// Angles in a triangle: two given, find the third. Problems encode
+    /// `[a, b, c, unknown, apex, flip]`; see `triangle_angles.rs`.
+    TriangleAngles {
+        /// Every angle is a multiple of this (1, 5 or 10).
+        step: u32,
+        /// One angle is always a given 90°, labelled beside its square.
+        /// Otherwise a right angle, when one comes up, shows only the
+        /// square.
+        right: bool,
+    },
 }
 
 impl WorksheetType {
@@ -537,6 +548,7 @@ impl WorksheetType {
             WorksheetType::DecimalMultiply { .. } => "decimal-multiply-problem",
             WorksheetType::OrderOfOperations { .. } => "order-of-ops-problem",
             WorksheetType::Mean { .. } => "mean-problem",
+            WorksheetType::TriangleAngles { .. } => "geometry-triangle-angles-problem",
         }
     }
 
@@ -742,6 +754,14 @@ impl WorksheetType {
                 style,
                 ..
             } => mean::cell_size_cm(*count, *digits, *decimals, *style, max_digits),
+
+            // Triangle angles: one full-width row — figure, open space
+            // for two written sums, answer line — plus the separator
+            // inset on both axes.
+            WorksheetType::TriangleAngles { .. } => (
+                TRIANGLE_ANGLES_CELL_W + 2.0 * SEPARATOR_INSET_CM,
+                TRIANGLE_ANGLES_CELL_H + 2.0 * SEPARATOR_INSET_CM,
+            ),
         }
     }
 
@@ -878,6 +898,8 @@ impl WorksheetType {
                 let (_, hi) = mean::value_range(digits.min, digits.max, count.max, *decimals);
                 document::digit_count(count.max * hi)
             }
+            // Angles are at most 3 digits (180 in the subtraction).
+            WorksheetType::TriangleAngles { .. } => 3,
         }
     }
 }
@@ -901,6 +923,14 @@ pub fn factor_pairs_default_problems(max_number: u32, primes: bool) -> u32 {
     let (_, area_h) = common_content_area_cm(HEADER_HEIGHT_CM);
     4 * ((area_h / h).floor() as u32).max(1)
 }
+
+/// Triangle-angles row content, before the separator inset:
+/// `triangle-angles-worked` in cell-sizes.toml (17.6 × 3.6) less the
+/// fixture's own padding (`CELL_PADDING_CM`, 0.15 per side), which the
+/// separator inset replaces. 17.3 + the inset is the full 18cm content
+/// width; 3.3 + the inset (4.0) is what fits five rows on US Letter.
+const TRIANGLE_ANGLES_CELL_W: f32 = 17.3;
+const TRIANGLE_ANGLES_CELL_H: f32 = 3.3;
 
 /// GCF cell (`gcf-widest` in cell-sizes.toml).
 const GCF_CELL_W: f32 = 17.7;
@@ -1532,6 +1562,7 @@ impl Document {
             WorksheetType::DecimalMultiply { .. } => decimal_mult::generate(params)?,
             WorksheetType::OrderOfOperations { .. } => order_of_ops::generate(params)?,
             WorksheetType::Mean { .. } => mean::generate(params)?,
+            WorksheetType::TriangleAngles { .. } => triangle_angles::generate(params)?,
         };
         let chrome = Chrome::from_params(params);
         let max_digits = sheet.worksheet.max_digits_bound();
@@ -2094,6 +2125,11 @@ fn validate_worksheet_params(params: &WorksheetParams) -> Result<()> {
                 bail!("operations must be 2 or 3, got {operations}");
             }
         }
+        WorksheetType::TriangleAngles { step, .. } => {
+            if !triangle_angles::STEPS.contains(step) {
+                bail!("step must be one of {:?}, got {step}", triangle_angles::STEPS);
+            }
+        }
         WorksheetType::Mean { count, digits, .. } => {
             // Two values is a midpoint, not really an average. Past
             // MEAN_MAX_SCAFFOLD_COUNT the printed stack no longer fits,
@@ -2560,6 +2596,12 @@ mod tests {
             style: Default::default(),
         };
         assert_eq!(long_d3_rem.cell_size_cm(3), (5.0, 8.0));
+
+        // triangle-angles-worked: 17.6 × 3.6 less the fixture's 0.15cm
+        // padding per side, plus the 0.35cm separator inset per side.
+        let tri = WorksheetType::TriangleAngles { step: 5, right: false };
+        let (w, h) = tri.cell_size_cm(3);
+        assert!((w - 18.0).abs() < 1e-4 && (h - 4.0).abs() < 1e-4, "{w} × {h}");
 
         // multiplication-drill-d1x1: 4.5 × 1.0
         let mult_drill = WorksheetType::MultiplicationDrill {

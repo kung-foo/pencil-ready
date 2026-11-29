@@ -414,6 +414,58 @@ levels carry per-style column overrides (`styleParams` in `levels.ts`).
 Multiplication keeps the vertical stack in both locales — Norwegian
 schoolbooks use it too, with `·`.
 
+### Drawn figures
+
+Geometry problems draw with native typst primitives (`polygon`,
+`curve`, `place`), not a drawing library. Native shapes render
+identically in PDF, SVG and PNG, since all three exporters consume the
+same typst frame.
+
+Layout is split from drawing: `geometry/_triangle-layout.typ` computes
+every position (em, y down) and passes the result to a `draw(L, debug)`
+callback; `triangle-angles.typ` is the native renderer. New figure
+types should follow the same split, so the backend can change without
+redoing the geometry.
+
+**CeTZ (evaluated, deferred).** CeTZ 0.5.3 was vendored and benchmarked
+against the native renderer drawing the same triangle layout (Nov 2026).
+Output was pixel-equivalent; cost was not (A4 page, median, laptop):
+
+| | ×1 per page | ×12 per page |
+|---|---|---|
+| native | 25 ms | 49 ms |
+| CeTZ | 47 ms | 262 ms |
+
+That is ~20 ms per compile to load the library plus ~20 ms per figure,
+vs ~2 ms per native figure — CeTZ evaluates transforms, styles and
+bounds in typst. The comemo cache impact on the 256 MB Fly machine was
+not measured.
+
+Migrate when hand-rolling geometry starts costing more than the render
+time: intersections, anchors, constructions, curved regions, axes and
+plots. The intent is to not reinvent a drawing library one figure at a
+time — once a second figure type needs non-trivial geometry helpers,
+revisit. Mixing is fine: a CeTZ renderer can sit behind the same
+`draw` callback for the figures that need it, and those sheets likely
+hold fewer problems anyway.
+
+Vendoring notes for when that happens:
+
+- Version must target the pinned typst (`compiler` in `typst.toml`) and
+  clear the dependency cooldown.
+- Vendor under `lib/cetz/` (src, `cetz-core/cetz_core.wasm`, LICENSE)
+  plus its dependency `oxifmt` under `lib/oxifmt/`. The world already
+  loads every `.typ` and `.wasm` under `lib/`, and the Dockerfile
+  copies `lib/` — no Rust changes needed.
+- CeTZ imports its own files via package-root paths (`"/src/…"`,
+  `"/cetz-core/…"`, ~100 sites) and oxifmt via `@preview/oxifmt`;
+  rewrite both to `"/lib/…"` and record the edits in a header comment,
+  as `lib/zebra/lib.typ` does.
+- CeTZ is LGPL-3.0-or-later (zebra is MIT): keep it unmodified apart
+  from the documented path rewrites, with its LICENSE alongside.
+- Remeasure with `cargo run --release --example triangle_lab -p
+  pencil-ready-core` and the `cache_growth` example before shipping.
+
 ## Visual regression
 
 See `stories/` and `crates/stories/`. Each story is a `.typ` snippet

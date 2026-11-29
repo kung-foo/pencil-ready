@@ -788,7 +788,8 @@ function KindSpecific({
         case "decimal-add":
         case "decimal-subtract":
         case "decimal-multiply":
-        case "order-of-ops": {
+        case "order-of-ops":
+        case "triangle-angles": {
             const levels = levelsFor(cfg.kind) ?? [];
             const current = cfg.level ?? defaultLevel(cfg.kind);
             return (

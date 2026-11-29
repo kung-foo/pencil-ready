@@ -128,7 +128,7 @@ fn mean_fill(worksheet: &WorksheetType, row_height_cm: f32) -> f32 {
 }
 
 fn uses_separators(worksheet: &WorksheetType) -> bool {
-    matches!(worksheet, WorksheetType::Mean { .. })
+    matches!(worksheet, WorksheetType::Mean { .. } | WorksheetType::TriangleAngles { .. })
 }
 
 /// Format a ComponentOpts dict as a typst expression, emitting only
@@ -274,6 +274,13 @@ fn opts_body(
                 dh = crate::mean::data_height_cm(count.max, digits.max, *decimals),
             )
         }
+        // Fills the row the grid laid out (minus the separator inset), so
+        // the answer line sits at the bottom of every cell on any paper.
+        WorksheetType::TriangleAngles { right, .. } => format!(
+            "variable: \"{var}\", right-label: {right}, height: {h}cm",
+            var = opts.variable,
+            h = row_height_cm - 2.0 * crate::SEPARATOR_INSET_CM,
+        ),
         WorksheetType::Mean {
             scaffold, style, ..
         } => format!(
@@ -398,17 +405,6 @@ pub(crate) fn render_document(doc: &Document) -> Result<String> {
     // pages — and any answer page where the problem page had
     // instructions — gain back vertical space for the answer grid).
     let problem_chrome_h = chrome_height_cm(true, true, has_problem_instructions);
-    // Height of one grid row as actually laid out, which is what a cell
-    // must fill to keep its padding symmetric. `cell_size_cm` is only the
-    // *minimum* a cell needs — the grid divides the content area into
-    // `1fr` rows, so the real row is that or taller, and the difference
-    // would otherwise pile up as dead space under the last thing drawn.
-    let rows_per_page = (doc.cells_per_page / cols.max(1)).max(1);
-    let row_height_cm = doc
-        .chrome
-        .content_area_cm(problem_chrome_h)
-        .1
-        / rows_per_page as f32;
     let answer_chrome_h = chrome_height_cm(false, true, false);
     let problem_margin_top = margin_top_for_chrome(problem_chrome_h);
     let answer_margin_top = margin_top_for_chrome(answer_chrome_h);
@@ -440,17 +436,28 @@ pub(crate) fn render_document(doc: &Document) -> Result<String> {
     let total_page_count = page_sequence.len();
     let first_answer_idx = pages.len();
     let component_name = sheet.worksheet.component_typst_name();
-    let opts_text = opts_body(
-        &sheet.worksheet,
-        &sheet.opts,
-        max_digits(&sheet.problems),
-        row_height_cm,
-        strings,
-        chrome.grid,
-    );
     let header_pad_top = HEADER_PAD_TOP_CM;
 
     for (i, (page, is_answer_page)) in page_sequence.iter().enumerate() {
+        // Height of one grid row as actually laid out on this page, which
+        // is what a cell must fill to keep its padding symmetric.
+        // `cell_size_cm` is only the *minimum* a cell needs — the grid
+        // divides the content area into one `1fr` row per row of
+        // problems, so the real row is that or taller (a short last
+        // page has fewer rows; an answer-key page has a shorter
+        // header), and the difference would otherwise pile up as dead
+        // space under the last thing drawn.
+        let page_chrome_h = if *is_answer_page { answer_chrome_h } else { problem_chrome_h };
+        let page_rows = (page.len() as u32).div_ceil(cols.max(1)).max(1);
+        let row_height_cm = doc.chrome.content_area_cm(page_chrome_h).1 / page_rows as f32;
+        let opts_text = opts_body(
+            &sheet.worksheet,
+            &sheet.opts,
+            max_digits(&sheet.problems),
+            row_height_cm,
+            strings,
+            chrome.grid,
+        );
         let problem_lines: String = page
             .iter()
             .map(|nums| {
@@ -607,6 +614,7 @@ pub(crate) fn render_document(doc: &Document) -> Result<String> {
 #import "/lib/problems/decimal/multiply.typ": decimal-multiply-problem
 #import "/lib/problems/expression/order-of-ops.typ": order-of-ops-problem
 #import "/lib/problems/statistics/mean.typ": mean-problem
+#import "/lib/problems/geometry/triangle-angles.typ": geometry-triangle-angles-problem
 
 #set document(
   title: "{doc_title}",
