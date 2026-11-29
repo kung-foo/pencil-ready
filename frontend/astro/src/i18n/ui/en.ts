@@ -269,6 +269,10 @@ export const en = {
             { label: "Three operations", example: "5 + 6 × 2 − 3" },
             { label: "Parentheses first", example: "(5 + 6) × 2" },
         ],
+        "line-angles": [
+            { label: "One angle given", example: "35°, x = 145°" },
+            { label: "Two angles given", example: "100°, 35°, x = 45°" },
+        ],
         "triangle-angles": [
             { label: "Right triangles", example: "90°, 35°, x = 55°" },
             { label: "Any triangle", example: "115°, 40°, x = 25°" },

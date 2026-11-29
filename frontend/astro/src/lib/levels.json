@@ -408,6 +408,20 @@
             }
         }
     ],
+    "line-angles": [
+        {
+            "note": "One ray: two angles on the line, one given, x = 180° − a.",
+            "params": {
+                "rays": 1
+            }
+        },
+        {
+            "note": "Two rays: three angles on the line, two given, x = 180° − (a + b): the same add-then-subtract as the triangle sheet.",
+            "params": {
+                "rays": 2
+            }
+        }
+    ],
     "triangle-angles": [
         {
             "note": "One angle is always a given 90°, shown with both the square and the label; the unknown is one of the acute angles, so the sum is really 90° minus one angle. Multiples of 5.",

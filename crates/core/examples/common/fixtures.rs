@@ -93,6 +93,7 @@ pub const FIXTURES: &[Fixture] = &[
     // the same, since the worked sums are reserved hidden). The block
     // is the row's content width: 18cm less the separator inset. ---
     Fixture { id: "triangle-angles-worked", label: "triangle angles (115° + 40°, 180° − 155° = 25°, worked)", snippet: r#"block(width: 17.3cm, geometry-triangle-angles-problem((115, 40, 25, 2, 0, 0), mode: "worked"))"# },
+    Fixture { id: "line-angles-worked", label: "line angles (180° − 128° = 52°, worked)", snippet: r#"block(width: 17.3cm, geometry-line-angles-problem((52, 128, 0, 0), mode: "worked"))"# },
     Fixture { id: "percent-of-widest", label: "percent of (99 % av 999 = 989,01)", snippet: r#"percent-of-problem((99, 999, 98901, 2), mode: "worked", opts: (operator: [#sym.dot.op], percent-suffix: "\u{a0}%", of: "av", decimal-sep: ","))"# },
 
     // --- algebra two-step ---
@@ -122,6 +123,7 @@ pub fn preamble() -> &'static str {
 #import "/lib/problems/fraction/conversion.typ": fraction-conversion-problem
 #import "/lib/problems/percent/of.typ": percent-of-problem
 #import "/lib/problems/geometry/triangle-angles.typ": geometry-triangle-angles-problem
+#import "/lib/problems/geometry/line-angles.typ": geometry-line-angles-problem
 #import "/lib/problems/factors/gcf.typ": gcf-problem
 #import "/lib/problems/factors/pairs.typ": factor-pairs-problem
 #import "/lib/problems/factors/prime.typ": prime-factors-problem

@@ -59,12 +59,9 @@
 
 #import "/lib/problems/shared.typ": problem-font, problem-features, figure-label-size
 
-#let _sub(p, q) = (p.at(0) - q.at(0), p.at(1) - q.at(1))
-#let _add(p, q) = (p.at(0) + q.at(0), p.at(1) + q.at(1))
-#let _mul(p, k) = (p.at(0) * k, p.at(1) * k)
-#let _len(p) = calc.sqrt(p.at(0) * p.at(0) + p.at(1) * p.at(1))
-#let _unit(p) = _mul(p, 1 / _len(p))
-#let _radius(size) = calc.sqrt(size.at(0) * size.at(0) + size.at(1) * size.at(1)) / 2
+#import "/lib/problems/geometry/_draw.typ": (
+  vec-sub as _sub, vec-add as _add, vec-mul as _mul, vec-len as _len, vec-unit as _unit, box-radius as _radius,
+)
 
 // Axis-aligned overlap of two boxes given by centre + (w, h).
 #let _overlap(c1, s1, c2, s2) = (

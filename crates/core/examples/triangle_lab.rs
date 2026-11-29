@@ -8,7 +8,8 @@
 //!   cargo run --release --example triangle_lab -p pencil-ready-core
 //!
 //! Output: out/triangle-lab.{pdf,png},
-//! out/triangle-angles-{L1,L2,L3,short-page}-{a4,us-letter}.pdf
+//! out/triangle-angles-{L1,L2,L3,short-page}-{a4,us-letter}.pdf,
+//! out/line-angles-L{1,2}-{a4,us-letter}.pdf
 
 use std::path::PathBuf;
 use std::time::Instant;
@@ -119,6 +120,50 @@ fn main() -> Result<()> {
         );
         let (w, h) = measure_typst(&src, &root, &fonts)?;
         println!("cell {mode:<12} {w:.2} × {h:.3} cm");
+    }
+    println!();
+
+    // line-angles: every angle set the generator can give. The figure
+    // asserts it fits its box, so this compiling is the check. Flipping
+    // only mirrors the figure (same extents), and a degree label is
+    // larger than the x, so x on the widest angle is the worst case.
+    let sweep: Vec<String> = pencil_ready_core::line_angles_candidates(1)
+        .into_iter()
+        .chain(pencil_ready_core::line_angles_candidates(2))
+        .map(|set| {
+            let widest = (0..set.len()).max_by_key(|&i| set[i]).unwrap();
+            let angles: Vec<String> = set.iter().map(|a| a.to_string()).collect();
+            format!("line-figure(({},), {widest}, false)", angles.join(", "))
+        })
+        .collect();
+    let src = format!(
+        "#import \"/lib/problems/geometry/line-angles.typ\": line-figure\n\
+         #set page(width: auto, height: auto)\n#{{ ({}).join() }}\n",
+        sweep.join(", ")
+    );
+    compile_typst(&src, OutputFormat::Pdf, &root, &fonts)?;
+    println!("line-angles: all {} figures fit their box", sweep.len());
+    for (rays, paper) in [(1, Paper::A4), (1, Paper::Letter), (2, Paper::A4), (2, Paper::Letter)] {
+        let params = WorksheetParams {
+            worksheet: WorksheetType::LineAngles { rays },
+            num_problems: 5,
+            cols: 1,
+            paper,
+            debug: false,
+            seed: Some(7),
+            symbol: None,
+            locale: Locale::Us,
+            solve_first: true,
+            grid: false,
+            include_answers: true,
+            student_name: None,
+            instructions: None,
+            share_url: None,
+        };
+        let ws = generate(&params, OutputFormat::Pdf, &root, &fonts)?;
+        let name = format!("out/line-angles-L{rays}-{}.pdf", paper.typst_name());
+        std::fs::write(root.join(&name), ws.bytes)?;
+        println!("wrote {name}");
     }
     println!();
 
