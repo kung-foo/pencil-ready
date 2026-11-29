@@ -57,6 +57,10 @@ export const WORKSHEET_SECTIONS: ReadonlyArray<{
         kinds: ["mean"],
     },
     {
+        id: "geometry",
+        kinds: ["triangle-angles"],
+    },
+    {
         id: "preAlgebra",
         // order-of-ops first: precedence + parens are the conceptual
         // prereqs for the one-step / two-step equation work.

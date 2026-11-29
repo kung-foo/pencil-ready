@@ -7,6 +7,9 @@
 #let operator-font = "Fira Math"
 #let problem-text-size = 22pt
 #let problem-text-size-horizontal = 18pt
+// Angle labels on drawn figures (geometry). Smaller than the problem
+// text so a label fits inside a corner; figure geometry is in em of it.
+#let figure-label-size = 14pt
 #let problem-tracking = 2pt
 // Fira Code OpenType features: cv11 = plain zero (no slash, no dot).
 #let problem-features = (cv11: 1)

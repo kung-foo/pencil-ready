@@ -52,6 +52,7 @@ export const nb: UiStrings = {
             decimals: "Desimaltall",
             percent: "Prosent",
             statistics: "Statistikk",
+            geometry: "Geometri",
             preAlgebra: "Algebra",
         },
     },
@@ -253,6 +254,11 @@ export const nb: UiStrings = {
             { label: "To regneoperasjoner", example: "5 + 6 · 2" },
             { label: "Tre regneoperasjoner", example: "5 + 6 · 2 − 3" },
             { label: "Parentes først", example: "(5 + 6) · 2" },
+        ],
+        "triangle-angles": [
+            { label: "Rettvinklede trekanter", example: "90°; 35°; x = 55°" },
+            { label: "Alle trekanter", example: "115°; 40°; x = 25°" },
+            { label: "Alle hele grader", example: "73°; 48°; x = 59°" },
         ],
         mean: [
             { label: "Små tall", example: "23; 39; 35; 23" },

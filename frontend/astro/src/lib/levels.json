@@ -407,5 +407,26 @@
                 "cols": 1
             }
         }
+    ],
+    "triangle-angles": [
+        {
+            "note": "One angle is always a given 90°, shown with both the square and the label; the unknown is one of the acute angles, so the sum is really 90° minus one angle. Multiples of 5.",
+            "params": {
+                "step": 5,
+                "right": true
+            }
+        },
+        {
+            "note": "Any shape (acute, right or obtuse), multiples of 5. A right angle, when one comes up, shows only its square.",
+            "params": {
+                "step": 5
+            }
+        },
+        {
+            "note": "Any shape, any whole number of degrees: the same method with harder written sums.",
+            "params": {
+                "step": 1
+            }
+        }
     ]
 }

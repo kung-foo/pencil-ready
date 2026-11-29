@@ -1864,6 +1864,60 @@ async fn handle_mean(
     render(&s, "mean", p.build(shared), &headers)
 }
 
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+struct TriangleAnglesSpecific {
+    /// Every angle is a multiple of this: 1, 5 or 10. Default 5.
+    #[serde(default)]
+    step: Option<u32>,
+    /// One angle is always a given 90°, labelled beside its square.
+    /// Otherwise a right angle, when one comes up, shows only the
+    /// square. Default false.
+    #[serde(default, deserialize_with = "deserialize_loose_bool")]
+    right: Option<bool>,
+}
+
+impl TriangleAnglesSpecific {
+    fn build(self, shared: SharedParams) -> Result<(OutputFormat, WorksheetParams)> {
+        Ok(shared.fold(
+            WorksheetType::TriangleAngles {
+                step: self.step.unwrap_or(5),
+                right: self.right.unwrap_or(false),
+            },
+            TRIANGLE_ANGLES_PROBLEMS,
+            1,
+        ))
+    }
+}
+
+/// Triangle-angle problems that fill one page: one column of 5 rows,
+/// each a figure with room beside it for two written sums.
+const TRIANGLE_ANGLES_PROBLEMS: u32 = 5;
+
+/// Angles in a triangle
+///
+/// Two angles of a triangle are given; find the third. The student adds
+/// the two known angles and subtracts the sum from 180°.
+#[utoipa::path(
+    get,
+    path = "/api/worksheets/triangle-angles",
+    operation_id = "triangle-angles",
+    params(SharedParams, TriangleAnglesSpecific),
+    responses(
+        (status = 200, response = WorksheetFile),
+        (status = 400, response = InvalidParams),
+    ),
+    tag = "worksheets",
+)]
+async fn handle_triangle_angles(
+    State(s): State<Arc<AppState>>,
+    Query(shared): Query<SharedParams>,
+    Query(p): Query<TriangleAnglesSpecific>,
+    headers: HeaderMap,
+) -> Response {
+    render(&s, "triangle-angles", p.build(shared), &headers)
+}
+
 // ---------------------------------------------------------------------------
 // Umami analytics proxy
 // ---------------------------------------------------------------------------
@@ -2352,6 +2406,7 @@ fn api_routes() -> OpenApiRouter<Arc<AppState>> {
         .routes(routes!(handle_decimal_multiply))
         .routes(routes!(handle_order_of_ops))
         .routes(routes!(handle_mean))
+        .routes(routes!(handle_triangle_angles))
 }
 
 #[derive(Parser)]
@@ -2634,6 +2689,7 @@ mod tests {
             "decimal-multiply",
             "order-of-ops",
             "mean",
+            "triangle-angles",
         ];
         const DIVISION_KINDS: &[&str] = &["long-divide", "simple-divide", "mean"];
 
@@ -2687,6 +2743,7 @@ mod tests {
                 "decimal-multiply" => build!(DecimalMultiplySpecific),
                 "order-of-ops" => build!(OrderOfOpsSpecific),
                 "mean" => build!(MeanSpecific),
+                "triangle-angles" => build!(TriangleAnglesSpecific),
                 other => panic!("unknown kind {other}"),
             }
         }

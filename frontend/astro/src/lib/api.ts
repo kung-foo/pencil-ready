@@ -55,6 +55,7 @@ export const WORKSHEET_KINDS = [
     "decimal-multiply",
     "order-of-ops",
     "mean",
+    "triangle-angles",
 ] as const;
 export type WorksheetKind = (typeof WORKSHEET_KINDS)[number];
 
@@ -220,6 +221,11 @@ export type KindConfig =
            * line. Independent of the level — it controls how much
            * scaffolding is printed, not which numbers appear. */
           scaffold?: boolean;
+      }
+    | {
+          kind: "triangle-angles";
+          /** Concept-level preset id (see `lib/levels.ts`). */
+          level?: string;
       };
 
 export type WorksheetConfig = SharedConfig & KindConfig;
@@ -362,6 +368,7 @@ export function parseConfig(
                 level: s("level"),
             };
         case "order-of-ops":
+        case "triangle-angles":
             return { ...shared, kind, level: s("level") };
         case "mean":
             return {

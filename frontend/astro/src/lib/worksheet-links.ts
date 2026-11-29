@@ -75,6 +75,8 @@ const ALIASES_EN: ReadonlyArray<Alias> = [
     { phrase: "division", kind: "simple-divide" },
     { phrase: "mean", kind: "mean" },
     { phrase: "average", kind: "mean" },
+    { phrase: "angles in a triangle", kind: "triangle-angles" },
+    { phrase: "angle sum", kind: "triangle-angles" },
 ];
 
 /** Norwegian aliases — phrases as they appear in `content/worksheets/nb/`.
@@ -116,6 +118,8 @@ const ALIASES_NB: ReadonlyArray<Alias> = [
     { phrase: "divisjon", kind: "simple-divide" },
     { phrase: "gjennomsnitt", kind: "mean" },
     { phrase: "snitt", kind: "mean" },
+    { phrase: "vinkler i en trekant", kind: "triangle-angles" },
+    { phrase: "vinkelsummen", kind: "triangle-angles" },
 ];
 
 const ALIASES: Record<Locale, ReadonlyArray<Alias>> = {

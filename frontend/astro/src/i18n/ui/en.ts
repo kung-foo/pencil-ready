@@ -58,6 +58,7 @@ export const en = {
             decimals: "Decimals",
             percent: "Percent",
             statistics: "Statistics",
+            geometry: "Geometry",
             preAlgebra: "Pre-algebra",
         },
     },
@@ -267,6 +268,11 @@ export const en = {
             { label: "Two operations", example: "5 + 6 × 2" },
             { label: "Three operations", example: "5 + 6 × 2 − 3" },
             { label: "Parentheses first", example: "(5 + 6) × 2" },
+        ],
+        "triangle-angles": [
+            { label: "Right triangles", example: "90°, 35°, x = 55°" },
+            { label: "Any triangle", example: "115°, 40°, x = 25°" },
+            { label: "Any whole degrees", example: "73°, 48°, x = 59°" },
         ],
         mean: [
             { label: "Small numbers", example: "23, 39, 35, 23" },
