@@ -108,9 +108,10 @@ export default defineConfig({
     react(),
     // Emits sitemap-index.xml + sitemap-0.xml at build time listing
     // every generated route (/, /worksheets/add/, ...). Search engines
-    // use these to discover URLs without crawling. Every entry gets
-    // the build's wall-clock as `lastmod` — coarse but honest enough:
-    // a deploy means "any page may have changed since you last crawled."
+    // use these to discover URLs without crawling. No `lastmod`: a
+    // build-time stamp on every URL teaches Google to ignore it, and
+    // there's no cheap per-page source of truth (.git isn't in the
+    // Docker build context).
     sitemap({
       // Emits xhtml:link hreflang alternates between each page's
       // locale variants. Keys are URL path prefixes (the root locale by
@@ -120,9 +121,6 @@ export default defineConfig({
         locales: Object.fromEntries(
           LOCALES.map((l) => [l.path || l.id, l.bcp47]),
         ),
-      },
-      serialize(item) {
-        return { ...item, lastmod: new Date().toISOString() };
       },
     }),
   ],
