@@ -44,14 +44,13 @@ solved:         7    210
 * 12 problems, 3 columns
 * Every (whole, fraction) combination is drawn at most once, and the
   page is not padded: a small pool gives a short page (12ths, unit
-  only, wholes 2–30 gives two problems), and an empty one fails with a
-  typst error
+  only, wholes 2–30 gives two problems), and settings with none are
+  rejected with "no problems fit these settings"
 * The multiply sign follows the locale
 
 ## TODO
 
-* [bug] Pad with repeats like the other generators, and reject empty
-  configurations with a readable error
+* [bug] Pad with repeats like the other generators
 * [idea] Whole-number range isn't in the configurator
 * [idea] Denominators are a free-text field, unlike the slider on
   simplification

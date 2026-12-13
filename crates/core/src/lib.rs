@@ -1628,6 +1628,17 @@ impl Document {
             WorksheetType::LineAngles { .. } => line_angles::generate(params)?,
             WorksheetType::Powers { .. } => powers::generate(params)?,
         };
+        // Settings can pass validation and still leave the generator
+        // nothing to draw (e.g. subtraction where every problem borrows,
+        // with one-digit numbers). Say so here: an empty problem list
+        // would otherwise reach typst as a syntax error, or render a
+        // blank page.
+        if sheet.problems.is_empty() {
+            bail!(
+                "{}: no problems fit these settings; widen a range or relax a rule",
+                sheet.worksheet.title(Locale::Us),
+            );
+        }
         let chrome = Chrome::from_params(params);
         let max_digits = sheet.worksheet.max_digits_bound();
         let (cell_w, cell_h) = sheet.worksheet.cell_size_cm_for(max_digits, chrome.grid);
@@ -1665,12 +1676,7 @@ impl Document {
             );
         }
         let cells_per_page = params.cols * rows_per_page;
-        let problem_count = sheet.problems.len() as u32;
-        let pages = if problem_count == 0 {
-            1 // degenerate but render-able: one blank grid
-        } else {
-            problem_count.div_ceil(cells_per_page)
-        };
+        let pages = (sheet.problems.len() as u32).div_ceil(cells_per_page);
 
         let doc = Document {
             sheet,
@@ -2304,6 +2310,83 @@ fn validate_decimal_places(dp: u32) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn sheet_params(worksheet: WorksheetType) -> WorksheetParams {
+        WorksheetParams {
+            worksheet,
+            num_problems: 12,
+            cols: 1,
+            paper: Paper::default(),
+            debug: false,
+            seed: Some(1),
+            symbol: None,
+            locale: Locale::Us,
+            solve_first: false,
+            grid: false,
+            include_answers: false,
+            student_name: None,
+            instructions: None,
+            share_url: None,
+        }
+    }
+
+    /// Settings that pass validation but leave the generator nothing to
+    /// draw used to reach typst as an empty problem list ("unexpected
+    /// comma"), or, for algebra one-step, a blank page. They're now a
+    /// readable error, raised before any typst is built.
+    #[test]
+    fn settings_with_no_problems_are_rejected() {
+        let empty = [
+            // Every problem borrows, but one-digit subtraction can't.
+            WorksheetType::Subtract {
+                digits: vec![DigitRange::fixed(1), DigitRange::fixed(1)],
+                borrow: BorrowMode::Force,
+            },
+            // A ripple borrow needs a top number of 3+ digits.
+            WorksheetType::Subtract {
+                digits: vec![DigitRange::fixed(2), DigitRange::fixed(2)],
+                borrow: BorrowMode::Ripple,
+            },
+            // 1/12 of a whole up to 11 is never a whole number.
+            WorksheetType::FractionMultiply {
+                denominators: vec![12],
+                min_whole: 2,
+                max_whole: 11,
+                unit_only: true,
+            },
+            // × 0 is skipped, and 0 is the only multiplier.
+            WorksheetType::DecimalMultiply {
+                digits: DigitRange::fixed(2),
+                decimal_places: 1,
+                multiplier_min: 0,
+                multiplier_max: 0,
+                bottom_decimal_places: 0,
+            },
+            // Subtract only, and every b is larger than every x.
+            WorksheetType::AlgebraOneStep {
+                a_range: DigitRange::new(2, 10),
+                b_range: DigitRange::new(20, 30),
+                x_range: DigitRange::new(0, 10),
+                variable: "x".to_string(),
+                add: false,
+                subtract: true,
+                multiply: false,
+                divide: false,
+            },
+        ];
+        for ws in empty {
+            let err = Document::from_params(&sheet_params(ws.clone()))
+                .expect_err(&format!("{ws:?} should be rejected"))
+                .to_string();
+            assert!(err.contains("no problems"), "{ws:?}: {err}");
+        }
+        // A narrow pool that does have problems still renders.
+        let ok = WorksheetType::Subtract {
+            digits: vec![DigitRange::fixed(2), DigitRange::fixed(2)],
+            borrow: BorrowMode::Force,
+        };
+        assert!(Document::from_params(&sheet_params(ok)).is_ok());
+    }
 
     /// Spot-check that `cell_size_cm()` matches the committed
     /// `cell-sizes.toml` fixtures. When this fails: re-run `cargo run
