@@ -18,3 +18,12 @@
   Google ignores it).
 - More worksheet types: decimal arithmetic, order of operations,
   negative numbers, area/perimeter, unit conversion.
+- `pnpm format` (prettier over `src/**/*.json`) reformats the generated
+  `frontend/astro/src/data/openapi.json`, which then fails the server's
+  `openapi_snapshot` test. Add it to `frontend/astro/.prettierignore`.
+- `crates/core/generated/cell-sizes.toml` is stale: regenerating it with
+  `cargo run --release --example measure_cells -p pencil-ready-core`
+  changes several fraction entries. Regenerate, review the diff, and
+  check `cell_size_cm` still matches.
+- Per-sheet follow-ups live in the `## TODO` section of each spec in
+  `worksheet-specs/`; cross-cutting ones in `worksheet-specs/README.md`.
