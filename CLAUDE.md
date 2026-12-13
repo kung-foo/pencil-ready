@@ -52,6 +52,9 @@ pencilready-logo-spec.md             — brand mark / pencil underline spec
 - Dedup logic in generators uses `pad_with_duplicates` (in
   `pencil-ready-core`'s `lib.rs`) so narrow constraint spaces still
   fill a page — don't re-introduce "bail on < N unique" guards.
+- Scratch renders (mock PNGs, test sheets, typst experiments) go in
+  `output/scratch/` (gitignored), never `/tmp` or a session scratchpad,
+  so they can be opened from the editor. Give the user paths there.
 - **Never run `make stories-approve` yourself.** Visual-regression
   baselines are reviewed by a human. When `make stories-check` fails,
   surface the diff (path printed in the failure line) and let the
