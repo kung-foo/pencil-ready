@@ -54,6 +54,6 @@ The sheet has no working rows: solving fills in the answer.
 
 ## TODO
 
-* With `parens=true` the `operations` param is ignored (always two
+* [idea] With `parens=true` the `operations` param is ignored (always two
   operations); no three-operation level with parentheses
-* No WORKSHEETS.md section for this kind
+* [docs] No WORKSHEETS.md section for this kind

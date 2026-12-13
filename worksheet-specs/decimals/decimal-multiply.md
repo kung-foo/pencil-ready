@@ -68,10 +68,10 @@ multiplier (2.5 × 3) there's a single answer row.
 
 ## TODO
 
-* Fix the Level 3 example (en and nb), or let Level 3 multipliers go
+* [bug] Fix the Level 3 example (en and nb), or let Level 3 multipliers go
   below 1
-* Reject settings that leave no problems or overflow the product
-* A level for × 10 / × 100 / × 0.1 (moving the point)
-* Update stale comments: the `DecimalMultiply` doc in core says
+* [bug] Reject settings that leave no problems or overflow the product
+* [idea] A level for × 10 / × 100 / × 0.1 (moving the point)
+* [docs] Update stale comments: the `DecimalMultiply` doc in core says
   "single answer-row layout", and `decimal-vertical-stack.typ` says it
   serves multiply

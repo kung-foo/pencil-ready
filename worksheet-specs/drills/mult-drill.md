@@ -41,8 +41,8 @@ solved:   7 × 3 = 21
 
 ## TODO
 
-* Count isn't in the configurator, so the sheet always has every fact
-* With several tables the smaller factor always goes left (2 × 7, never 7 × 2); there's no way to ask both orders
-* Table 1 and factor 1 are in the default, so trivial 1 × n facts are always included
-* Tables is a free-text field and the other factor a slider; inconsistent controls for the same kind of range
-* WORKSHEETS.md says default 2 columns and max 40 problems; the server defaults to 3 columns and allows 200
+* [idea] Count isn't in the configurator, so the sheet always has every fact
+* [idea] With several tables the smaller factor always goes left (2 × 7, never 7 × 2); there's no way to ask both orders
+* [idea] Table 1 and factor 1 are in the default, so trivial 1 × n facts are always included
+* [idea] Tables is a free-text field and the other factor a slider; inconsistent controls for the same kind of range
+* [docs] WORKSHEETS.md says default 2 columns and max 40 problems; the server defaults to 3 columns and allows 200

@@ -68,9 +68,9 @@ solved:   37% of 48 = 17.76
 
 ## TODO
 
-* Fix the Level 1 label example (en and nb)
-* A level between 2 and 3: other whole-number percents (5%, 15%, 35%)
+* [bug] Fix the Level 1 label example (en and nb)
+* [idea] A level between 2 and 3: other whole-number percents (5%, 15%, 35%)
   on friendly bases
-* 100% is accepted by the API but trivial; consider capping at 99
-* Problems that ask for the percent or the base (what % of 80 is 20?)
-* Custom row: chosen percents (e.g. 15%), largest base, decimal answers
+* [idea] 100% is accepted by the API but trivial; consider capping at 99
+* [idea] Problems that ask for the percent or the base (what % of 80 is 20?)
+* [idea] Custom row: chosen percents (e.g. 15%), largest base, decimal answers

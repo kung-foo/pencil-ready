@@ -57,10 +57,10 @@ blank:       ___        solved:      213
 
 ## TODO
 
-* Remainders only come with 4-digit dividends: no 2- or 3-digit level with remainders, no 4-digit level without. Big jump from level 2 to 3
-* Remainder mode doesn't guarantee a remainder (about 1 in 4 problems divide evenly)
-* No 2-digit divisors
-* The two layouts start the working differently (bracket writes a 0 step for a leading digit the divisor doesn't fit; one line skips it)
-* WORKSHEETS.md says dividend digits default to 2 and take a single number; the server defaults to 3 and accepts a range
-* Stale comment in `divide.rs`: says the remainder isn't rendered in solved mode; both layouts draw it
-* Custom row: dividend digits (2-4) and a remainder toggle, so 2-3 digits with remainders and 4 digits without are reachable
+* [idea] Remainders only come with 4-digit dividends: no 2- or 3-digit level with remainders, no 4-digit level without. Big jump from level 2 to 3
+* [bug] Remainder mode doesn't guarantee a remainder (about 1 in 4 problems divide evenly)
+* [idea] No 2-digit divisors
+* [idea] The two layouts start the working differently (bracket writes a 0 step for a leading digit the divisor doesn't fit; one line skips it)
+* [docs] WORKSHEETS.md says dividend digits default to 2 and take a single number; the server defaults to 3 and accepts a range
+* [docs] Stale comment in `divide.rs`: says the remainder isn't rendered in solved mode; both layouts draw it
+* [idea] Custom row: dividend digits (2-4) and a remainder toggle, so 2-3 digits with remainders and 4 digits without are reachable

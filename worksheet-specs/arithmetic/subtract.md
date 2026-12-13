@@ -49,9 +49,9 @@ The configurator shows only the levels; these are API-only.
 
 ## TODO
 
-* no-across-zero, 4-5 digits and uneven operands (e.g. 3,2) are API-only
-* No level uses no-across-zero; it would fill the jump from level 2 (2-digit borrow) to level 4 (ripple)
-* No 1-digit facts level (e.g. 9 − 4)
-* Impossible combinations (force with 1,1; ripple with a 1- or 2-digit top) produce an empty sheet that fails as a typst error ("unexpected comma", 400) instead of a clear validation message
-* The worked example shows only the answer, not the borrow marks, so it doesn't demonstrate borrowing
-* Custom row: digits per operand and borrow mode (including no-across-zero); needs the impossible combinations (force with 1,1, ripple with a 2-digit top) blocked in the controls first
+* [idea] no-across-zero, 4-5 digits and uneven operands (e.g. 3,2) are API-only
+* [idea] No level uses no-across-zero; it would fill the jump from level 2 (2-digit borrow) to level 4 (ripple)
+* [idea] No 1-digit facts level (e.g. 9 − 4)
+* [bug] Impossible combinations (force with 1,1; ripple with a 1- or 2-digit top) produce an empty sheet that fails as a typst error ("unexpected comma", 400) instead of a clear validation message
+* [idea] The worked example shows only the answer, not the borrow marks, so it doesn't demonstrate borrowing
+* [idea] Custom row: digits per operand and borrow mode (including no-across-zero); needs the impossible combinations (force with 1,1, ripple with a 2-digit top) blocked in the controls first

@@ -68,8 +68,8 @@ solved:   23, 39, 35, 23
 
 ## TODO
 
-* Sets of 5 or 6 values fit only one column, so API calls that keep
+* [bug] Sets of 5 or 6 values fit only one column, so API calls that keep
   the default 2 columns fail with "too wide"
-* A level between 2 and 3: 5-6 whole values, still with the stack
-* Mean with a remainder or a decimal answer (sum 125 ÷ 4 = 31.25)
-* Mean is missing from WORKSHEETS.md
+* [idea] A level between 2 and 3: 5-6 whole values, still with the stack
+* [idea] Mean with a remainder or a decimal answer (sum 125 ÷ 4 = 31.25)
+* [docs] Mean is missing from WORKSHEETS.md

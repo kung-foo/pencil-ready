@@ -47,7 +47,7 @@ blank:    37        solved:    37
 
 ## TODO
 
-* No levels: a free-text digits field where other arithmetic sheets have a ladder (e.g. 2 × 1, 3 × 1, 2 × 2, 3 × 2)
-* No way to avoid trivial problems: × 1, or a 0 multiplier digit giving an all-zero partial row
-* The worked example doesn't show carry digits
-* Stale comment in `multiply.rs`: says partial products aren't filled in, but the solved render draws them
+* [idea] No levels: a free-text digits field where other arithmetic sheets have a ladder (e.g. 2 × 1, 3 × 1, 2 × 2, 3 × 2)
+* [idea] No way to avoid trivial problems: × 1, or a 0 multiplier digit giving an all-zero partial row
+* [idea] The worked example doesn't show carry digits
+* [docs] Stale comment in `multiply.rs`: says partial products aren't filled in, but the solved render draws them

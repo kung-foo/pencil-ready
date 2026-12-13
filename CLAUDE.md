@@ -17,6 +17,7 @@ frontend/astro/                      — Astro site (static per-route HTML + one
 stories/                             — typst story snippets + baselines under stories/baseline/
 Dockerfile, fly.toml, Makefile       — deployment + dev
 SPEC.md, WORKSHEETS.md               — architecture + worksheet type reference
+worksheet-specs/                     — one spec per worksheet kind + TODOs (see its README.md)
 pencilready-logo-spec.md             — brand mark / pencil underline spec
 ```
 
@@ -37,6 +38,11 @@ pencilready-logo-spec.md             — brand mark / pencil underline spec
 - `em` for layout values inside problem components; `pt` only for
   stroke widths and the `problem-text-size` constants themselves.
   Never `cm` inside a component. (See SPEC.md → Layout rules.)
+- A new worksheet type starts as a spec in `worksheet-specs/`, agreed
+  before any code (format and TODO tags in `worksheet-specs/README.md`).
+  Update a kind's spec when its behaviour changes; per-kind follow-ups
+  live in each spec's `## TODO`, tagged `[bug]` / `[docs]` / `[planned]`
+  / `[idea]`. Ask before building an `[idea]`.
 - When adding a worksheet type: generator in `crates/core/src/<name>.rs`,
   variant in `WorksheetType`, stories under `stories/<name>-*.typ`,
   help content in `frontend/astro/src/content/worksheets/<bcp47>/<kind>.md`

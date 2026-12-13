@@ -54,12 +54,12 @@ in the answer.
 
 ## TODO
 
-* Variable letter isn't in the configurator
-* Level 2's x ÷ a = c has x (the dividend) only up to 10, so every
+* [idea] Variable letter isn't in the configurator
+* [idea] Level 2's x ÷ a = c has x (the dividend) only up to 10, so every
   quotient is 5 or less and there are only 24 division problems
-* An API combination with an empty pool (subtract only, every b greater
+* [bug] An API combination with an empty pool (subtract only, every b greater
   than every x) gives a blank page instead of a 400
-* No WORKSHEETS.md section for this kind; the generator's header says
+* [docs] No WORKSHEETS.md section for this kind; the generator's header says
   add and subtract are on by default, but the API defaults every form
   off and rejects none
-* Custom row: the four form switches (e.g. division only) and the a/b/x ranges; needs the empty subtract-only case rejected first
+* [idea] Custom row: the four form switches (e.g. division only) and the a/b/x ranges; needs the empty subtract-only case rejected first

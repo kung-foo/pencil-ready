@@ -64,7 +64,7 @@ solved:     115        180
 
 ## TODO
 
-* `step=10` is accepted by the API but no level uses it (with `right`
+* [idea] `step=10` is accepted by the API but no level uses it (with `right`
   it gives only three sets: 20/70, 30/60, 40/50)
-* Right triangles in whole degrees (`step=1&right=true`) aren't reachable
+* [idea] Right triangles in whole degrees (`step=1&right=true`) aren't reachable
   from the configurator

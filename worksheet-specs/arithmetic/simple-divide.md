@@ -44,7 +44,7 @@ One line: `56 ÷ 7 = ___`, solved `56 ÷ 7 = 8`.
 
 ## TODO
 
-* Divisor range is fixed at 2-9: no ÷ 1 and no ÷ 10-12, even with largest quotient 12 (the division drill has both)
-* Overlaps the division drill: same facts, and the one-line layout is identical apart from count and repeats
-* `max_quotient` is a single number here but a range on the division drill
-* No levels
+* [idea] Divisor range is fixed at 2-9: no ÷ 1 and no ÷ 10-12, even with largest quotient 12 (the division drill has both)
+* [idea] Overlaps the division drill: same facts, and the one-line layout is identical apart from count and repeats
+* [idea] `max_quotient` is a single number here but a range on the division drill
+* [idea] No levels

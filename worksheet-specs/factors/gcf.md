@@ -62,4 +62,4 @@ Common factors are ringed, 1 included; the largest ring is the answer.
 
 ## TODO
 
-* Guarantee at least one GCF 1 pair on level 3 sheets
+* [bug] Guarantee at least one GCF 1 pair on level 3 sheets

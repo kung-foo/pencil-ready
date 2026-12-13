@@ -53,8 +53,8 @@ blank:     6              solved:    6     3
 
 ## TODO
 
-* Narrow settings give degenerate pages: proper only with denominators
+* [idea] Narrow settings give degenerate pages: proper only with denominators
   2–4 has one fraction that needs work (2/4), repeated to fill the page
-* WORKSHEETS.md doesn't mention the two-per-page cap on
+* [docs] WORKSHEETS.md doesn't mention the two-per-page cap on
   already-simplest fractions
-* No levels
+* [idea] No levels

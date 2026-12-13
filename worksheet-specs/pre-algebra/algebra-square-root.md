@@ -50,11 +50,14 @@ solved:   √x + 4 = 9
 
 ## TODO
 
-* b range and variable letter aren't in the configurator
-* No levels: the two family switches are the only control, so there's
+* [idea] b range and variable letter aren't in the configurator
+* [idea] No levels: the two family switches are the only control, so there's
   no easier sheet (small b) or harder one
-* WORKSHEETS.md says the b range defaults to 1–30 and the families
+* [docs] WORKSHEETS.md says the b range defaults to 1–30 and the families
   default on; the API defaults are 1–50 and off. It also says the
   number under the operator runs 0–10 without mentioning that 1 is
   skipped
-* The API allows b = 0 (x² + 0 = c)
+* [idea] The API allows b = 0 (x² + 0 = c)
+* [bug] Short pools aren't padded with duplicates, unlike most sheets
+  (CLAUDE.md: generators use `pad_with_duplicates`); a one-value b range
+  with one family gives only 10 problems

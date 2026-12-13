@@ -51,8 +51,8 @@ blank:      52.3        solved:      52.3
 
 ## TODO
 
-* A borrow option like whole-number subtraction (none / any / force /
+* [idea] A borrow option like whole-number subtraction (none / any / force /
   ripple), including a borrow across the point on every problem
-* Mixed decimal places (5.4 − 2.37), which needs a zero written in
-* Drop problems where both numbers are the same
-* Custom row: whole-number digits and decimal places (3-4 places); default columns must shrink as numbers widen, or wide settings fail the column check
+* [idea] Mixed decimal places (5.4 − 2.37), which needs a zero written in
+* [idea] Drop problems where both numbers are the same
+* [idea] Custom row: whole-number digits and decimal places (3-4 places); default columns must shrink as numbers widen, or wide settings fail the column check

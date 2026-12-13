@@ -40,5 +40,5 @@ solved:   3⁴ = 3 · 3 · 3 · 3
 
 ## TODO
 
-* A Custom range narrow enough to leave one power makes a two-problem
+* [idea] A Custom range narrow enough to leave one power makes a two-problem
   sheet (base 12, exponent 5–10 is just 12⁵ twice)

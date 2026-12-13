@@ -62,6 +62,6 @@ solved:   5   1   5   2
 
 ## TODO
 
-* Denominators aren't in the configurator; every level uses the default
+* [idea] Denominators aren't in the configurator; every level uses the default
   set
-* Custom row: the denominator set beside the relation, kept to combinations under the common-denominator cap of 36
+* [idea] Custom row: the denominator set beside the relation, kept to combinations under the common-denominator cap of 36

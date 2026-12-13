@@ -56,13 +56,13 @@ working; the left-hand sides are left for the student.
 
 ## TODO
 
-* Implicit, mix forms and variable aren't in the configurator
-* The level examples are written 4x + 7 = 31, but the sheet prints
+* [idea] Implicit, mix forms and variable aren't in the configurator
+* [bug] The level examples are written 4x + 7 = 31, but the sheet prints
   (4 · x) + 7 = 31 (implicit is off at every level)
-* The API allows b = 0 (b range 0–99), which collapses to a one-step
+* [idea] The API allows b = 0 (b range 0–99), which collapses to a one-step
   problem
-* Short pools aren't padded with duplicates, unlike most sheets
-* WORKSHEETS.md shows the blank problem with `4 · x = ___` and
+* [bug] Short pools aren't padded with duplicates, unlike most sheets
+* [docs] WORKSHEETS.md shows the blank problem with `4 · x = ___` and
   `x = ___` printed and uses ×; the sheet prints only the `=` signs and
   always uses ·
-* Custom row: the a/b/x ranges. `variable` and `implicit` (4x vs 4 · x) are display choices, better as toggles beside the levels
+* [idea] Custom row: the a/b/x ranges. `variable` and `implicit` (4x vs 4 · x) are display choices, better as toggles beside the levels

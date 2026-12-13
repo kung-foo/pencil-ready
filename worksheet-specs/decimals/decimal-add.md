@@ -55,9 +55,9 @@ blank:      18.7        solved:      18.7
 
 ## TODO
 
-* Mixed decimal places per operand (12.5 + 3.75), so padding with
+* [idea] Mixed decimal places per operand (12.5 + 3.75), so padding with
   zeros is actually practised
-* A carry option like whole-number addition (none / any / force)
-* A level with three addends or with whole numbers mixed in (14 + 2.6)
-* The decimal sheets are missing from WORKSHEETS.md
-* Custom row: whole-number digits and decimal places (3-4 places); default columns must shrink as numbers widen, or wide settings fail the column check
+* [idea] A carry option like whole-number addition (none / any / force)
+* [idea] A level with three addends or with whole numbers mixed in (14 + 2.6)
+* [docs] The decimal sheets are missing from WORKSHEETS.md
+* [idea] Custom row: whole-number digits and decimal places (3-4 places); default columns must shrink as numbers widen, or wide settings fail the column check

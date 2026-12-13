@@ -51,9 +51,9 @@ blank:    2     ┌──┐          solved:   2     ┌──┐
 
 ## TODO
 
-* No configurator controls at all: the page shows only the shared
+* [idea] No configurator controls at all: the page shows only the shared
   settings, and every option above is URL/API only
-* No levels
-* Not documented in WORKSHEETS.md
-* With proper only off, improper base numerators reach den × max scale
+* [idea] No levels
+* [docs] Not documented in WORKSHEETS.md
+* [idea] With proper only off, improper base numerators reach den × max scale
   (up to 199/20 with a 2–10 scale), far larger than the proper sheets

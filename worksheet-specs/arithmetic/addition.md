@@ -37,6 +37,6 @@ Vertical stack, carry row above, answer below the line.
 
 ## TODO
 
-* Build the single-digit level 1; it isn't on the site yet, and it
+* [planned] Build the single-digit level 1; it isn't on the site yet, and it
   shifts the existing `?level=N` links by one
-* Custom row: digits per operand, number of addends, carry mode
+* [idea] Custom row: digits per operand, number of addends, carry mode

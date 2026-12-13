@@ -50,10 +50,10 @@ solved:         7    210
 
 ## TODO
 
-* Pad with repeats like the other generators, and reject empty
+* [bug] Pad with repeats like the other generators, and reject empty
   configurations with a readable error
-* Whole-number range isn't in the configurator
-* Denominators are a free-text field, unlike the slider on
+* [idea] Whole-number range isn't in the configurator
+* [idea] Denominators are a free-text field, unlike the slider on
   simplification
-* Decide whether unreduced fractions (2/4, 6/10) belong on the sheet
-* No levels
+* [idea] Decide whether unreduced fractions (2/4, 6/10) belong on the sheet
+* [idea] No levels

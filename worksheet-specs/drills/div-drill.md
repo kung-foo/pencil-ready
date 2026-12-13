@@ -40,8 +40,8 @@ solved:   56 ÷ 7 = 8
 
 ## TODO
 
-* Count isn't in the configurator, so the sheet always has every fact
-* The quotient slider starts at 2; the API accepts 1
-* Divisor 1 is accepted from the text field (trivial n ÷ 1 facts)
-* API param `max_quotient` is really a min-max range, and on simple division the same name is a single number
-* Stale comments in `lib.rs` say the quotient range defaults to 1-10; the server and CLI use 2-9
+* [idea] Count isn't in the configurator, so the sheet always has every fact
+* [idea] The quotient slider starts at 2; the API accepts 1
+* [idea] Divisor 1 is accepted from the text field (trivial n ÷ 1 facts)
+* [idea] API param `max_quotient` is really a min-max range, and on simple division the same name is a single number
+* [docs] Stale comments in `lib.rs` say the quotient range defaults to 1-10; the server and CLI use 2-9

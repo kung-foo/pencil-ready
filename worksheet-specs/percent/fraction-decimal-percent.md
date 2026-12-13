@@ -65,8 +65,8 @@ solved:   3
 
 ## TODO
 
-* Expose "which form is given" in the configurator (e.g. a
+* [idea] Expose "which form is given" in the configurator (e.g. a
   percent-to-fraction-only sheet)
-* Fix the "below 3" wording in the API param doc and the core type
-* A level for thirds (0.333…, 33⅓%), which this sheet can't express
-* Not a Custom row: `given` (which form is printed) fits better as a toggle beside the levels, like mean's addition stack
+* [docs] Fix the "below 3" wording in the API param doc and the core type
+* [idea] A level for thirds (0.333…, 33⅓%), which this sheet can't express
+* [idea] Not a Custom row: `given` (which form is printed) fits better as a toggle beside the levels, like mean's addition stack
