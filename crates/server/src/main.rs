@@ -29,7 +29,7 @@ use pencil_ready_core::{
     OutputFormat,
     Paper,
     WorksheetParams, WorksheetType, factor_pairs_default_problems, generate, long_division_default_cols, multiply_default_cols, multiply_default_problems,
-    long_division_default_problems,
+    long_division_default_problems, powers_default_cols, powers_default_problems,
 };
 use serde::Deserialize;
 use tower_http::compression::CompressionLayer;
@@ -1866,6 +1866,64 @@ async fn handle_mean(
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
+struct PowersSpecific {
+    /// Base range, 0-12 (`2` for a single base). Default `1-4`.
+    #[serde(default)]
+    #[param(value_type = String, example = "1-4")]
+    base: Option<String>,
+    /// Exponent range, 0-10. Powers past 999 999 are left out. Default
+    /// `1-4`.
+    #[serde(default)]
+    #[param(value_type = String, example = "1-4")]
+    exponent: Option<String>,
+}
+
+impl PowersSpecific {
+    fn build(self, shared: SharedParams) -> Result<(OutputFormat, WorksheetParams)> {
+        let base = match self.base {
+            Some(s) => parse_digit_range(&s, "base")?,
+            None => DigitRange::new(1, 4),
+        };
+        let exponent = match self.exponent {
+            Some(s) => parse_digit_range(&s, "exponent")?,
+            None => DigitRange::new(1, 4),
+        };
+        // Wide written-out rows need wider cells; an omitted `cols`
+        // defaults to as many as fit, and the problem count to 12 (fewer
+        // if a page or the ranges hold fewer).
+        let cols = shared.cols.unwrap_or_else(|| powers_default_cols(base, exponent));
+        let problems = powers_default_problems(base, exponent, cols);
+        Ok(shared.fold(WorksheetType::Powers { base, exponent }, problems, cols))
+    }
+}
+
+/// Powers
+///
+/// Evaluate powers like 3⁴ by writing them out as repeated
+/// multiplication (3 × 3 × 3 × 3 = 81). Includes x⁰ = 1 and 1ʸ = 1
+/// when the ranges allow.
+#[utoipa::path(
+    get,
+    path = "/api/worksheets/powers",
+    operation_id = "powers",
+    params(SharedParams, PowersSpecific),
+    responses(
+        (status = 200, response = WorksheetFile),
+        (status = 400, response = InvalidParams),
+    ),
+    tag = "worksheets",
+)]
+async fn handle_powers(
+    State(s): State<Arc<AppState>>,
+    Query(shared): Query<SharedParams>,
+    Query(p): Query<PowersSpecific>,
+    headers: HeaderMap,
+) -> Response {
+    render(&s, "powers", p.build(shared), &headers)
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
 struct LineAnglesSpecific {
     /// Rays from the point on the line: 1 (two angles, x = 180 − a) or
     /// 2 (three angles, x = 180 − (a + b)). Default 1.
@@ -2449,6 +2507,7 @@ fn api_routes() -> OpenApiRouter<Arc<AppState>> {
         .routes(routes!(handle_decimal_subtract))
         .routes(routes!(handle_decimal_multiply))
         .routes(routes!(handle_order_of_ops))
+        .routes(routes!(handle_powers))
         .routes(routes!(handle_mean))
         .routes(routes!(handle_line_angles))
         .routes(routes!(handle_triangle_angles))
@@ -2733,6 +2792,7 @@ mod tests {
             "decimal-subtract",
             "decimal-multiply",
             "order-of-ops",
+            "powers",
             "mean",
             "line-angles",
             "triangle-angles",
@@ -2788,6 +2848,7 @@ mod tests {
                 "decimal-subtract" => build!(DecimalSubtractSpecific),
                 "decimal-multiply" => build!(DecimalMultiplySpecific),
                 "order-of-ops" => build!(OrderOfOpsSpecific),
+                "powers" => build!(PowersSpecific),
                 "mean" => build!(MeanSpecific),
                 "line-angles" => build!(LineAnglesSpecific),
                 "triangle-angles" => build!(TriangleAnglesSpecific),

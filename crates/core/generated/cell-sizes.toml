@@ -337,6 +337,30 @@ measured_width_cm = 17.600
 measured_height_cm = 3.507
 
 [[cell]]
+id = "powers-level-1"
+label = "powers 4⁴ (level 1 widest, worked)"
+width_cm = 5.3
+height_cm = 2.6
+measured_width_cm = 5.275
+measured_height_cm = 2.572
+
+[[cell]]
+id = "powers-level-2"
+label = "powers 8⁵ (level 2 widest, worked)"
+width_cm = 6.3
+height_cm = 2.6
+measured_width_cm = 6.284
+measured_height_cm = 2.572
+
+[[cell]]
+id = "powers-ten-factors"
+label = "powers 3¹⁰ (ten factors, worked)"
+width_cm = 11.6
+height_cm = 2.6
+measured_width_cm = 11.589
+measured_height_cm = 2.572
+
+[[cell]]
 id = "percent-of-widest"
 label = "percent of (99 % av 999 = 989,01)"
 width_cm = 8.6

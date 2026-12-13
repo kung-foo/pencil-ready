@@ -72,3 +72,50 @@ export function levelParams(
     if (!level) return undefined;
     return { ...level.params, ...(style && level.styleParams?.[style]) };
 }
+
+/** Level id of the Custom row: the kind's raw params, set by hand, in
+ * place of a preset. The page URL then carries those params itself
+ * (`?level=custom&base=0-8&exponent=0-3`), and `worksheetUrl` passes
+ * them straight through. */
+export const CUSTOM_LEVEL = "custom";
+
+/** Kinds whose level picker offers a Custom row, and the raw params
+ * that row controls (keys of the kind's `KindConfig` and API params
+ * alike). A kind opts in by listing its params here, reading them in
+ * `parseConfig` and supplying controls in `WorksheetConfig`. */
+export const CUSTOM_PARAMS: Partial<Record<WorksheetKind, readonly string[]>> =
+    {
+        powers: ["base", "exponent"],
+    };
+
+export function supportsCustom(kind: WorksheetKind): boolean {
+    return CUSTOM_PARAMS[kind] !== undefined;
+}
+
+/** The config changes for picking level `next` (a level id or
+ * `CUSTOM_LEVEL`) while on `current`. Moving to Custom starts from the
+ * params of the level you were on, so it opens as a copy of what you
+ * see; moving back to a level clears them, so the URL holds just the
+ * level. */
+export function levelChange(
+    kind: WorksheetKind,
+    current: string | undefined,
+    next: string,
+): Record<string, string | undefined> {
+    const keys = CUSTOM_PARAMS[kind] ?? [];
+    if (next !== CUSTOM_LEVEL) {
+        return Object.fromEntries([
+            ["level", next],
+            ...keys.map((k) => [k, undefined]),
+        ]);
+    }
+    if (current === CUSTOM_LEVEL) return { level: next };
+    const from = levelParams(kind, current ?? defaultLevel(kind)) ?? {};
+    return Object.fromEntries([
+        ["level", next],
+        ...keys.map((k) => [
+            k,
+            from[k] === undefined ? undefined : String(from[k]),
+        ]),
+    ]);
+}

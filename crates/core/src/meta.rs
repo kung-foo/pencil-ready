@@ -106,6 +106,7 @@ fn instructions_en(ws: &WorksheetType) -> Option<&'static str> {
         WorksheetType::Mean { .. } => Some(
             "Find the mean (average) of each set: add the numbers, then divide by how many there are.",
         ),
+        WorksheetType::Powers { .. } => Some("Write each power as a multiplication, then multiply."),
         WorksheetType::LineAngles { rays: 1 } => {
             Some("Angles on a straight line add up to 180°. Subtract the angle you know from 180° to find x.")
         }
@@ -174,6 +175,7 @@ fn instructions_nb(ws: &WorksheetType) -> Option<&'static str> {
         WorksheetType::Mean { .. } => Some(
             "Finn gjennomsnittet av hver tallrekke: legg sammen tallene, og del på hvor mange tall det er.",
         ),
+        WorksheetType::Powers { .. } => Some("Skriv hver potens som et gangestykke, og regn ut."),
         WorksheetType::LineAngles { rays: 1 } => {
             Some("Nabovinkler er til sammen 180°. Trekk vinkelen du kjenner fra 180° for å finne x.")
         }
@@ -220,6 +222,7 @@ fn title_nb(ws: &WorksheetType) -> &'static str {
         WorksheetType::Mean { .. } => "Gjennomsnitt",
         WorksheetType::TriangleAngles { .. } => "Vinkler i en trekant",
         WorksheetType::LineAngles { .. } => "Nabovinkler",
+        WorksheetType::Powers { .. } => "Potenser",
     }
 }
 
@@ -315,6 +318,8 @@ fn base_name(ws: &WorksheetType, form: Form) -> &'static str {
         (WorksheetType::TriangleAngles { .. }, Form::Slug) => "angles-in-a-triangle",
         (WorksheetType::LineAngles { .. }, Form::Title) => "Angles on a straight line",
         (WorksheetType::LineAngles { .. }, Form::Slug) => "angles-on-a-straight-line",
+        (WorksheetType::Powers { .. }, Form::Title) => "Powers",
+        (WorksheetType::Powers { .. }, Form::Slug) => "powers",
     }
 }
 

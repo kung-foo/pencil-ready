@@ -94,6 +94,11 @@ pub const FIXTURES: &[Fixture] = &[
     // is the row's content width: 18cm less the separator inset. ---
     Fixture { id: "triangle-angles-worked", label: "triangle angles (115° + 40°, 180° − 155° = 25°, worked)", snippet: r#"block(width: 17.3cm, geometry-triangle-angles-problem((115, 40, 25, 2, 0, 0), mode: "worked"))"# },
     Fixture { id: "line-angles-worked", label: "line angles (180° − 128° = 52°, worked)", snippet: r#"block(width: 17.3cm, geometry-line-angles-problem((52, 128, 0, 0), mode: "worked"))"# },
+    // --- powers: worked cells at the widest pair each preset allows
+    // (`powers::widest`); `powers::cell_size_cm` reproduces these. ---
+    Fixture { id: "powers-level-1", label: "powers 4⁴ (level 1 widest, worked)", snippet: r#"powers-problem((4, 4, 256), mode: "worked", opts: (widest: (4, 4), widest-power: (4, 4)))"# },
+    Fixture { id: "powers-level-2", label: "powers 8⁵ (level 2 widest, worked)", snippet: r#"powers-problem((8, 5, 32768), mode: "worked", opts: (widest: (8, 5), widest-power: (8, 5)))"# },
+    Fixture { id: "powers-ten-factors", label: "powers 3¹⁰ (ten factors, worked)", snippet: r#"powers-problem((3, 10, 59049), mode: "worked", opts: (widest: (3, 10), widest-power: (3, 10)))"# },
     Fixture { id: "percent-of-widest", label: "percent of (99 % av 999 = 989,01)", snippet: r#"percent-of-problem((99, 999, 98901, 2), mode: "worked", opts: (operator: [#sym.dot.op], percent-suffix: "\u{a0}%", of: "av", decimal-sep: ","))"# },
 
     // --- algebra two-step ---
@@ -124,6 +129,7 @@ pub fn preamble() -> &'static str {
 #import "/lib/problems/percent/of.typ": percent-of-problem
 #import "/lib/problems/geometry/triangle-angles.typ": geometry-triangle-angles-problem
 #import "/lib/problems/geometry/line-angles.typ": geometry-line-angles-problem
+#import "/lib/problems/powers/powers.typ": powers-problem
 #import "/lib/problems/factors/gcf.typ": gcf-problem
 #import "/lib/problems/factors/pairs.typ": factor-pairs-problem
 #import "/lib/problems/factors/prime.typ": prime-factors-problem

@@ -67,6 +67,7 @@ export const WORKSHEET_SECTIONS: ReadonlyArray<{
         // order-of-ops first: precedence + parens are the conceptual
         // prereqs for the one-step / two-step equation work.
         kinds: [
+            "powers",
             "order-of-ops",
             "algebra-one-step",
             "algebra-two-step",

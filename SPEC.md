@@ -647,6 +647,23 @@ the API still accepts the raw params directly. That escape hatch is
 deliberate: a future "advanced mode" UI can reintroduce raw knobs
 without server work.
 
+### Custom
+
+A kind can add a **Custom** row after its levels: the raw knobs, set
+by hand. The page URL then carries `level=custom` plus the raw params
+themselves (`?level=custom&base=0-8&exponent=0-3`), and `worksheetUrl`
+drops `level` and passes the rest straight through. Picking Custom
+starts from the params of the level you were on; picking a level
+again clears them (`levelChange` in `lib/levels.ts`).
+
+To offer it on a kind: list its params in `CUSTOM_PARAMS`
+(`lib/levels.ts`), read them in `parseConfig` when `level` is
+`custom`, and add its controls to `CustomFields` in
+`WorksheetConfig.tsx`. Controls should keep every combination
+renderable rather than let the preview hit a 400. Powers clamps the
+low exponent to what the low base allows, since a range whose smallest
+power passes the cap has nothing to draw.
+
 ## Brand
 
 Logo, palette, and the pixel-pencil underline used on the web header

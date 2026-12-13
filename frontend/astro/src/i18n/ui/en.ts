@@ -158,6 +158,9 @@ export const en = {
         divisionStacked: "Stacked",
         level: "Level {n}",
         example: "e.g. {example}",
+        custom: "Custom",
+        base: "Base",
+        exponent: "Exponent",
     },
     /**
      * Level picker copy, one entry per level in `lib/levels.ts` (same
@@ -268,6 +271,10 @@ export const en = {
             { label: "Two operations", example: "5 + 6 × 2" },
             { label: "Three operations", example: "5 + 6 × 2 − 3" },
             { label: "Parentheses first", example: "(5 + 6) × 2" },
+        ],
+        powers: [
+            { label: "Writing powers out", example: "3⁴ = 3 × 3 × 3 × 3" },
+            { label: "Zero exponents", example: "5⁰ = 1" },
         ],
         "line-angles": [
             { label: "One angle given", example: "35°, x = 145°" },

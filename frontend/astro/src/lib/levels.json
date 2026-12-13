@@ -408,6 +408,22 @@
             }
         }
     ],
+    "powers": [
+        {
+            "note": "Bases and exponents 1-4: every power writes out as at most four factors, answers up to 256. The default sheet is 12 problems, 3 columns of 4, from the 16 possible: no repeats.",
+            "params": {
+                "base": "1-4",
+                "exponent": "1-4"
+            }
+        },
+        {
+            "note": "Bases 0-8, exponents 0-5: brings in x^0 = 1, 0^0 = 1, 0^y = 0 and answers up to 8^5 = 32768 (multi-digit multiplication practice). The generator puts at least one x^0 and one 1^y (y >= 2) on every sheet.",
+            "params": {
+                "base": "0-8",
+                "exponent": "0-5"
+            }
+        }
+    ],
     "line-angles": [
         {
             "note": "One ray: two angles on the line, one given, x = 180° − a.",
