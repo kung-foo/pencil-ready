@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
     Accordion,
     AccordionContent,
@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { Shuffle } from "lucide-react";
+import { Shuffle, SlidersHorizontal } from "lucide-react";
 import {
     DIVISION_STYLE_KINDS,
     FORMATS,
@@ -21,7 +21,14 @@ import {
     type WorksheetConfig,
 } from "@/lib/api";
 import { localeDef, type Locale } from "@/i18n/locales";
-import { levelsFor, defaultLevel, type Level } from "@/lib/levels";
+import {
+    CUSTOM_LEVEL,
+    defaultLevel,
+    levelChange,
+    levelsFor,
+    supportsCustom,
+    type Level,
+} from "@/lib/levels";
 import type { Names } from "@/lib/useNames";
 import { fmt, type IslandStrings, type LevelStrings } from "@/i18n";
 import { StippleBg } from "@/components/StippleBg";
@@ -470,9 +477,13 @@ function RangeSliderField({
     onCommit: (next: [number, number]) => void;
 }) {
     const [draft, setDraft] = useState<[number, number]>(value);
+    // Bumped on every commit, so the draft re-syncs even when the parent
+    // keeps the value it had: a clamped commit (powers' exponent) can
+    // land on the previous value, and the thumbs must snap back to it.
+    const [commits, setCommits] = useState(0);
     // Re-sync when the source of truth changes externally (e.g. URL parse on
     // hydration, or sibling control reset).
-    useEffect(() => setDraft(value), [value[0], value[1]]);
+    useEffect(() => setDraft(value), [value[0], value[1], commits]);
 
     return (
         <div className="space-y-2">
@@ -491,9 +502,10 @@ function RangeSliderField({
                 onValueChange={(v) =>
                     setDraft([v[0], v[1]] as [number, number])
                 }
-                onValueCommit={(v) =>
-                    onCommit([v[0], v[1]] as [number, number])
-                }
+                onValueCommit={(v) => {
+                    onCommit([v[0], v[1]] as [number, number]);
+                    setCommits((n) => n + 1);
+                }}
             />
         </div>
     );
@@ -795,13 +807,24 @@ function KindSpecific({
             const levels = levelsFor(cfg.kind) ?? [];
             const current = cfg.level ?? defaultLevel(cfg.kind);
             return (
-                <LevelPicker
-                    levels={levels}
-                    copy={levelStrings[cfg.kind]}
-                    ui={ui}
-                    value={current}
-                    onChange={(v) => patch("level", v)}
-                />
+                <div className="space-y-4">
+                    <LevelPicker
+                        levels={levels}
+                        copy={levelStrings[cfg.kind]}
+                        ui={ui}
+                        value={current}
+                        custom={supportsCustom(cfg.kind)}
+                        onChange={(v) =>
+                            onChange({
+                                ...cfg,
+                                ...levelChange(cfg.kind, current, v),
+                            } as WorksheetConfig)
+                        }
+                    />
+                    {current === CUSTOM_LEVEL && (
+                        <CustomFields cfg={cfg} onChange={onChange} ui={ui} />
+                    )}
+                </div>
             );
         }
 
@@ -917,6 +940,86 @@ function KindSpecific({
     }
 }
 
+/** The raw controls a kind's Custom row reveals (`CUSTOM_PARAMS` in
+ * `lib/levels.ts` lists the params they set). */
+function CustomFields({
+    cfg,
+    onChange,
+    ui,
+}: {
+    cfg: WorksheetConfig;
+    onChange: (cfg: WorksheetConfig) => void;
+    ui: IslandStrings;
+}) {
+    switch (cfg.kind) {
+        case "powers":
+            return <PowersCustom cfg={cfg} onChange={onChange} ui={ui} />;
+        default:
+            return null;
+    }
+}
+
+// Powers limits, in step with `MAX_BASE`, `MAX_EXPONENT` and
+// `MAX_ANSWER` in crates/core/src/powers.rs.
+const POWERS_MAX_BASE = 12;
+const POWERS_MAX_EXPONENT = 10;
+const POWERS_MAX_ANSWER = 999_999;
+
+/** Highest low exponent that leaves the range something to draw: the
+ * smallest power in a range is lowest base ^ lowest exponent, and the
+ * generator drops every power past `POWERS_MAX_ANSWER`. Bases 0 and 1
+ * never pass it. */
+function powersMaxLowExponent(lowBase: number): number {
+    if (lowBase < 2) return POWERS_MAX_EXPONENT;
+    let e = 0;
+    while (e < POWERS_MAX_EXPONENT && lowBase ** (e + 1) <= POWERS_MAX_ANSWER) {
+        e++;
+    }
+    return e;
+}
+
+function PowersCustom({
+    cfg,
+    onChange,
+    ui,
+}: {
+    cfg: Extract<WorksheetConfig, { kind: "powers" }>;
+    onChange: (cfg: WorksheetConfig) => void;
+    ui: IslandStrings;
+}) {
+    const base = dashToRange(cfg.base, [1, 4]);
+    const exponent = dashToRange(cfg.exponent, [1, 4]);
+    // Clamp the low exponent to what the low base allows (bases 10-12
+    // stop at 5), so every combination makes a sheet.
+    const commit = (b: [number, number], e: [number, number]) => {
+        const lo = Math.min(e[0], powersMaxLowExponent(b[0]));
+        const hi = Math.max(e[1], lo);
+        onChange({
+            ...cfg,
+            base: rangeToDash(b[0], b[1]),
+            exponent: rangeToDash(lo, hi),
+        });
+    };
+    return (
+        <div className="space-y-4">
+            <RangeSliderField
+                label={ui.base}
+                min={0}
+                max={POWERS_MAX_BASE}
+                value={base}
+                onCommit={(b) => commit(b, exponent)}
+            />
+            <RangeSliderField
+                label={ui.exponent}
+                min={0}
+                max={POWERS_MAX_EXPONENT}
+                value={exponent}
+                onCommit={(e) => commit(base, e)}
+            />
+        </div>
+    );
+}
+
 /** Vertical concept-level picker. Shows three (or however many) named
  * presets as a column of selectable rows; each row labels a concrete
  * progression step ("Tenths × whole", etc.) plus an example problem.
@@ -927,6 +1030,7 @@ function LevelPicker({
     copy,
     ui,
     value,
+    custom = false,
     onChange,
 }: {
     levels: readonly Level[];
@@ -934,54 +1038,90 @@ function LevelPicker({
     copy: readonly { label: string; example: string }[];
     ui: IslandStrings;
     value: string | undefined;
+    /** Add a Custom row after the levels (`CUSTOM_LEVEL`). */
+    custom?: boolean;
     onChange: (next: string) => void;
 }) {
     return (
         <div className="flex flex-col gap-2">
-            {levels.map((level, idx) => {
-                const id = String(idx + 1);
-                const active = id === value;
+            {levels.map((_, idx) => {
                 const { label, example } = copy[idx] ?? {
-                    label: id,
+                    label: String(idx + 1),
                     example: "",
                 };
                 return (
-                    <button
-                        key={id}
-                        type="button"
-                        onClick={() => onChange(id)}
-                        aria-pressed={active}
-                        className={
-                            "group flex cursor-pointer overflow-hidden rounded-md border text-sm transition-colors " +
-                            (active
-                                ? "border-primary bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))] text-primary"
-                                : "border-input bg-background hover:bg-muted")
-                        }
-                    >
-                        <div className="flex flex-1 flex-col items-start gap-0.5 px-3 py-2 text-left">
-                            <span className="font-medium">{label}</span>
-                            {example && (
-                                <span className="text-xs text-muted-foreground">
-                                    {fmt(ui.example, { example })}
-                                </span>
-                            )}
-                        </div>
-                        <div
-                            className={
-                                "flex items-center justify-center border-l px-1 text-black transition-colors " +
-                                (active
-                                    ? "border-pencil-no-2 bg-[#fff4d9]"
-                                    : "border-[#fde18c] bg-[#fffaee] group-hover:border-pencil-no-2 group-hover:bg-[#fff4d9]")
-                            }
-                        >
+                    <LevelRow
+                        key={idx}
+                        active={String(idx + 1) === value}
+                        label={label}
+                        example={example && fmt(ui.example, { example })}
+                        tab={
                             <span className="text-[10px] font-semibold uppercase tracking-wider [writing-mode:vertical-rl]">
                                 {fmt(ui.level, { n: idx + 1 })}
                             </span>
-                        </div>
-                    </button>
+                        }
+                        onClick={() => onChange(String(idx + 1))}
+                    />
                 );
             })}
+            {custom && (
+                <LevelRow
+                    active={value === CUSTOM_LEVEL}
+                    label={ui.custom}
+                    tab={<SlidersHorizontal className="size-3" aria-hidden />}
+                    onClick={() => onChange(CUSTOM_LEVEL)}
+                />
+            )}
         </div>
+    );
+}
+
+/** One selectable row of the `LevelPicker`: label and example on the
+ * left, a pencil-yellow tab on the right. */
+function LevelRow({
+    active,
+    label,
+    example,
+    tab,
+    onClick,
+}: {
+    active: boolean;
+    label: string;
+    example?: string;
+    tab: ReactNode;
+    onClick: () => void;
+}) {
+    return (
+        <button
+            type="button"
+            onClick={onClick}
+            aria-pressed={active}
+            className={
+                "group flex cursor-pointer overflow-hidden rounded-md border text-sm transition-colors " +
+                (active
+                    ? "border-primary bg-[color-mix(in_srgb,var(--primary)_10%,var(--card))] text-primary"
+                    : "border-input bg-background hover:bg-muted")
+            }
+        >
+            <div className="flex flex-1 flex-col items-start gap-0.5 px-3 py-2 text-left">
+                <span className="font-medium">{label}</span>
+                {example && (
+                    <span className="text-xs text-muted-foreground">
+                        {example}
+                    </span>
+                )}
+            </div>
+            <div
+                className={
+                    "flex items-center justify-center border-l px-1 text-black transition-colors " +
+                    (active
+                        ? "border-pencil-no-2 bg-[#fff4d9]"
+                        : "border-[#fde18c] bg-[#fffaee] group-hover:border-pencil-no-2 group-hover:bg-[#fff4d9]")
+                }
+            >
+                {tab}
+            </div>
+        </button>
     );
 }
 

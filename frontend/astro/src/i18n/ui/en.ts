@@ -158,6 +158,9 @@ export const en = {
         divisionStacked: "Stacked",
         level: "Level {n}",
         example: "e.g. {example}",
+        custom: "Custom",
+        base: "Base",
+        exponent: "Exponent",
     },
     /**
      * Level picker copy, one entry per level in `lib/levels.ts` (same

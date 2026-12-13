@@ -149,6 +149,9 @@ export const nb: UiStrings = {
         divisionStacked: "Under hverandre",
         level: "Nivå {n}",
         example: "f.eks. {example}",
+        custom: "Egendefinert",
+        base: "Grunntall",
+        exponent: "Eksponent",
     },
     levels: {
         add: [

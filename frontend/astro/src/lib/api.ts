@@ -10,7 +10,7 @@
 // browser URL, and `worksheetUrl()` expands it back to the raw params
 // the server expects.
 
-import { levelParams } from "./levels";
+import { CUSTOM_LEVEL, levelParams } from "./levels";
 import { localeDef, localizePath, type Locale } from "@/i18n/locales";
 import { DEFAULT_PAPER, type Paper } from "./paper";
 
@@ -226,8 +226,13 @@ export type KindConfig =
       }
     | {
           kind: "powers";
-          /** Concept-level preset id (see `lib/levels.ts`). */
+          /** Concept-level preset id, or `CUSTOM_LEVEL` (see
+           * `lib/levels.ts`). */
           level?: string;
+          /** Base range (`0-8`, `2`). Custom level only. */
+          base?: string;
+          /** Exponent range (`0-5`). Custom level only. */
+          exponent?: string;
       }
     | {
           kind: "line-angles";
@@ -380,10 +385,23 @@ export function parseConfig(
                 level: s("level"),
             };
         case "order-of-ops":
-        case "powers":
         case "line-angles":
         case "triangle-angles":
             return { ...shared, kind, level: s("level") };
+        case "powers": {
+            // Raw ranges only on the Custom row; a preset level supplies
+            // its own, and stray ones would just clutter the URL.
+            const level = s("level");
+            return level === CUSTOM_LEVEL
+                ? {
+                      ...shared,
+                      kind,
+                      level,
+                      base: s("base"),
+                      exponent: s("exponent"),
+                  }
+                : { ...shared, kind, level };
+        }
         case "mean":
             return {
                 ...shared,
@@ -453,7 +471,10 @@ export function worksheetUrl(
     // raw-params form (which `parseConfig` for level kinds ignores).
     const shareSearch = new URLSearchParams(qs);
     const levelValue = qs.get("level");
-    if (levelValue) {
+    if (levelValue === CUSTOM_LEVEL) {
+        // The raw params are already in `qs`; the server has no levels.
+        qs.delete("level");
+    } else if (levelValue) {
         const expanded = levelParams(
             cfg.kind,
             levelValue,
