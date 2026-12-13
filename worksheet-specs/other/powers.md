@@ -14,7 +14,7 @@
 ## Example
 
 ```
-blank:    3⁴ = ____
+blank:    3⁴ =          (room below for the working)
 
 solved:   3⁴ = 3 · 3 · 3 · 3
              = 81
