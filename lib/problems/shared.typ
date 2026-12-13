@@ -7,6 +7,9 @@
 #let operator-font = "Fira Math"
 #let problem-text-size = 22pt
 #let problem-text-size-horizontal = 18pt
+// Scaffolded layouts that print a row per digit (binary to decimal's
+// long style): smaller, so an 8-digit problem still fits two columns.
+#let problem-text-size-scaffold = 16pt
 // Angle labels on drawn figures (geometry). Smaller than the problem
 // text so a label fits inside a corner; figure geometry is in em of it.
 #let figure-label-size = 14pt

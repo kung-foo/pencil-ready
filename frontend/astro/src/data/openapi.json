@@ -861,6 +861,196 @@
         }
       }
     },
+    "/api/worksheets/binary-to-decimal": {
+      "get": {
+        "tags": [
+          "worksheets"
+        ],
+        "summary": "Binary to decimal",
+        "description": "Convert a binary number to decimal on a printed scaffold: each digit\ntimes its power of 2 (1 × 2³ = 8), then the sum.",
+        "operationId": "binary_to_decimal",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "description": "Output format. Default `pdf`.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/OutputFormat"
+            }
+          },
+          {
+            "name": "seed",
+            "in": "query",
+            "description": "Seed for reproducible output. Omit for a random worksheet.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "problems",
+            "in": "query",
+            "description": "Number of problems. Default depends on the worksheet type.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "cols",
+            "in": "query",
+            "description": "Columns in the problem grid. Default depends on the worksheet type.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "paper",
+            "in": "query",
+            "description": "Paper size. Default `a4`; `letter` is accepted as an alias for\n`us-letter`.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Paper"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "description": "Printed language and number notation. Default `us`.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Locale"
+            }
+          },
+          {
+            "name": "division",
+            "in": "query",
+            "description": "Division layout for long-divide, simple-divide and mean. Default\nfollows `locale`: `bracket` for `us`, `equation` for `no`.",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/DivisionStyle"
+            }
+          },
+          {
+            "name": "symbol",
+            "in": "query",
+            "description": "Override the operator symbol, as a typst symbol expression\n(e.g. `sym.colon`). Default follows `locale`.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "solve_first",
+            "in": "query",
+            "description": "Render the first problem as a worked example.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "include_answers",
+            "in": "query",
+            "description": "Append an answer-key page showing just the final answers (PDF only).",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "debug",
+            "in": "query",
+            "description": "Draw debug borders around problem boxes and grid cells.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "grid",
+            "in": "query",
+            "description": "Draw a grid in the answer area to keep digits in columns.\nMultiply only; other worksheet types ignore it.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "student_name",
+            "in": "query",
+            "description": "Pre-fill the student name on the header in a handwriting font.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "qr",
+            "in": "query",
+            "description": "Print a QR code encoding `share_url` in the bottom-right of every\npage. Default false; has no effect without a valid `share_url`.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "share_url",
+            "in": "query",
+            "description": "URL encoded by the QR code when `qr=true`. Must start with\n`https://pencilready.com/`; other URLs are silently ignored.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bits",
+            "in": "query",
+            "description": "Places in each number, 2-8. Every number is written with all of\nthem (`0101`); all zeros is left out. Default 4.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "place_values",
+            "in": "query",
+            "description": "Print each place's value (8 4 2 1) in boxes under the number.\nDefault false.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "plain",
+            "in": "query",
+            "description": "Blank problems print only the number and room for the working,\nno scaffold. Worked problems and the answer key are unchanged.\nDefault false.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/WorksheetFile"
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidParams"
+          }
+        }
+      }
+    },
     "/api/worksheets/decimal-add": {
       "get": {
         "tags": [

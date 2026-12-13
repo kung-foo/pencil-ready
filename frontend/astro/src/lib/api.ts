@@ -55,6 +55,7 @@ export const WORKSHEET_KINDS = [
     "decimal-multiply",
     "order-of-ops",
     "powers",
+    "binary-to-decimal",
     "mean",
     "line-angles",
     "triangle-angles",
@@ -235,6 +236,17 @@ export type KindConfig =
           exponent?: string;
       }
     | {
+          kind: "binary-to-decimal";
+          /** Concept-level preset id (see `lib/levels.ts`). */
+          level?: string;
+          /** Place values (8 4 2 1) under each number. */
+          place_values?: boolean;
+          /** Blank problems without the scaffold (just the number and
+           * room). Inverted in the UI ("Print the scaffold", on by
+           * default), because a param is only sent when true. */
+          plain?: boolean;
+      }
+    | {
           kind: "line-angles";
           /** Concept-level preset id (see `lib/levels.ts`). */
           level?: string;
@@ -402,6 +414,14 @@ export function parseConfig(
                   }
                 : { ...shared, kind, level };
         }
+        case "binary-to-decimal":
+            return {
+                ...shared,
+                kind,
+                level: s("level"),
+                place_values: b("place_values"),
+                plain: b("plain"),
+            };
         case "mean":
             return {
                 ...shared,

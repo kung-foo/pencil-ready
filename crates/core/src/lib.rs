@@ -32,6 +32,7 @@ mod subtract;
 mod triangle_angles;
 mod line_angles;
 mod powers;
+mod binary_to_decimal;
 
 mod document;
 mod world;
@@ -458,6 +459,19 @@ pub enum WorksheetType {
         /// left out.
         exponent: DigitRange,
     },
+    /// Binary to decimal: each digit times its power of 2, then the
+    /// sum, on a printed scaffold. Problems encode `[value]`; see
+    /// `binary_to_decimal.rs`.
+    BinaryToDecimal {
+        /// Places in the number, 2-8 (levels use 4 and 8). Every number
+        /// is written with all of them (`0101`).
+        bits: u32,
+        /// Print each place's value (8 4 2 1) under the number.
+        place_values: bool,
+        /// Blank problems print only the number and room, no scaffold.
+        /// Worked problems and the answer key are unchanged.
+        plain: bool,
+    },
     /// Angles on a straight line: rays from one point split its 180°;
     /// all angles but one are given, find x. Problems encode
     /// `[..angles, unknown, flip]`; see `line_angles.rs`.
@@ -573,6 +587,7 @@ impl WorksheetType {
             WorksheetType::TriangleAngles { .. } => "geometry-triangle-angles-problem",
             WorksheetType::LineAngles { .. } => "geometry-line-angles-problem",
             WorksheetType::Powers { .. } => "powers-problem",
+            WorksheetType::BinaryToDecimal { .. } => "binary-to-decimal-problem",
         }
     }
 
@@ -790,6 +805,12 @@ impl WorksheetType {
             // Powers: two `equation-rows`-style rows, as wide as the
             // widest pair the ranges allow (`powers-*` in cell-sizes.toml).
             WorksheetType::Powers { base, exponent } => powers::cell_size_cm(*base, *exponent),
+
+            // Binary to decimal: the scaffold, a row per place
+            // (`binary-to-decimal-*` in cell-sizes.toml).
+            WorksheetType::BinaryToDecimal { bits, place_values, .. } => {
+                binary_to_decimal::cell_size_cm(*bits, *place_values)
+            }
         }
     }
 
@@ -928,6 +949,10 @@ impl WorksheetType {
             }
             // Angles are at most 3 digits (180 in the subtraction).
             WorksheetType::TriangleAngles { .. } | WorksheetType::LineAngles { .. } => 3,
+            // The all-ones sum, the widest number written.
+            WorksheetType::BinaryToDecimal { bits, .. } => {
+                document::digit_count(binary_to_decimal::pool_size(*bits))
+            }
             // The largest answer the ranges allow.
             WorksheetType::Powers { base, exponent } => document::digit_count(
                 powers::candidates(*base, *exponent)
@@ -1054,6 +1079,26 @@ pub fn powers_default_problems(base: DigitRange, exponent: DigitRange, cols: u32
     let pool = powers::pool_size(base, exponent) as u32;
     let whole_rows = (pool / cols.max(1)) * cols;
     POWERS_DEFAULT_PROBLEMS.min(page).min(whole_rows.max(cols))
+}
+
+/// Default grid columns for binary to decimal: as many as fit every
+/// paper, at most three. Shared by the server and CLI.
+pub fn binary_to_decimal_default_cols(bits: u32, place_values: bool) -> u32 {
+    let (w, _) = binary_to_decimal::cell_size_cm(bits, place_values);
+    let (area_w, _) = common_content_area_cm(HEADER_HEIGHT_CM);
+    ((area_w / w).floor() as u32).clamp(1, 3)
+}
+
+/// Default problem count for binary to decimal: a page at `cols`
+/// columns, at most 12, and no more than the place count has numbers
+/// (in whole rows), so 2 or 3 places don't repeat by default.
+pub fn binary_to_decimal_default_problems(bits: u32, place_values: bool, cols: u32) -> u32 {
+    let (_, h) = binary_to_decimal::cell_size_cm(bits, place_values);
+    let (_, area_h) = common_content_area_cm(HEADER_HEIGHT_CM);
+    let page = cols * ((area_h / h).floor() as u32).max(1);
+    let pool = binary_to_decimal::pool_size(bits.clamp(1, 8));
+    let whole_rows = (pool / cols.max(1)) * cols;
+    12.min(page).min(whole_rows.max(cols))
 }
 
 pub(crate) fn vertical_stack_width(max_digits: u32) -> f32 {
@@ -1627,6 +1672,7 @@ impl Document {
             WorksheetType::TriangleAngles { .. } => triangle_angles::generate(params)?,
             WorksheetType::LineAngles { .. } => line_angles::generate(params)?,
             WorksheetType::Powers { .. } => powers::generate(params)?,
+            WorksheetType::BinaryToDecimal { .. } => binary_to_decimal::generate(params)?,
         };
         // Settings can pass validation and still leave the generator
         // nothing to draw (e.g. subtraction where every problem borrows,
@@ -2203,6 +2249,15 @@ fn validate_worksheet_params(params: &WorksheetParams) -> Result<()> {
         WorksheetType::LineAngles { rays } => {
             if !line_angles::RAYS.contains(rays) {
                 bail!("rays must be one of {:?}, got {rays}", line_angles::RAYS);
+            }
+        }
+        WorksheetType::BinaryToDecimal { bits, .. } => {
+            if !(binary_to_decimal::MIN_BITS..=binary_to_decimal::MAX_BITS).contains(bits) {
+                bail!(
+                    "bits must be {}-{}, got {bits}",
+                    binary_to_decimal::MIN_BITS,
+                    binary_to_decimal::MAX_BITS
+                );
             }
         }
         WorksheetType::Powers { base, exponent } => {

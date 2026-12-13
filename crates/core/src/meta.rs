@@ -107,6 +107,9 @@ fn instructions_en(ws: &WorksheetType) -> Option<&'static str> {
             "Find the mean (average) of each set: add the numbers, then divide by how many there are.",
         ),
         WorksheetType::Powers { .. } => Some("Write each power as a multiplication, then multiply."),
+        WorksheetType::BinaryToDecimal { .. } => {
+            Some("Multiply each digit by its power of 2, then add the values.")
+        }
         WorksheetType::LineAngles { rays: 1 } => {
             Some("Angles on a straight line add up to 180°. Subtract the angle you know from 180° to find x.")
         }
@@ -176,6 +179,9 @@ fn instructions_nb(ws: &WorksheetType) -> Option<&'static str> {
             "Finn gjennomsnittet av hver tallrekke: legg sammen tallene, og del på hvor mange tall det er.",
         ),
         WorksheetType::Powers { .. } => Some("Skriv hver potens som et gangestykke, og regn ut."),
+        WorksheetType::BinaryToDecimal { .. } => {
+            Some("Gang hvert siffer med sin potens av 2, og legg sammen verdiene.")
+        }
         WorksheetType::LineAngles { rays: 1 } => {
             Some("Nabovinkler er til sammen 180°. Trekk vinkelen du kjenner fra 180° for å finne x.")
         }
@@ -223,6 +229,7 @@ fn title_nb(ws: &WorksheetType) -> &'static str {
         WorksheetType::TriangleAngles { .. } => "Vinkler i en trekant",
         WorksheetType::LineAngles { .. } => "Nabovinkler",
         WorksheetType::Powers { .. } => "Potenser",
+        WorksheetType::BinaryToDecimal { .. } => "Fra binærtall til titallsystemet",
     }
 }
 
@@ -320,6 +327,8 @@ fn base_name(ws: &WorksheetType, form: Form) -> &'static str {
         (WorksheetType::LineAngles { .. }, Form::Slug) => "angles-on-a-straight-line",
         (WorksheetType::Powers { .. }, Form::Title) => "Powers",
         (WorksheetType::Powers { .. }, Form::Slug) => "powers",
+        (WorksheetType::BinaryToDecimal { .. }, Form::Title) => "Binary to decimal",
+        (WorksheetType::BinaryToDecimal { .. }, Form::Slug) => "binary-to-decimal",
     }
 }
 

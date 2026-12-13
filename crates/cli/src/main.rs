@@ -18,6 +18,7 @@ use pencil_ready_core::{
     BorrowMode, CarryMode, DigitRange, DivisionStyle, Fonts, Locale, OutputFormat, Paper,
     WorksheetParams,
     WorksheetType, compile_typst, generate, generate_typst_source, long_division_default_cols, multiply_default_cols, multiply_default_problems, powers_default_cols, powers_default_problems,
+    binary_to_decimal_default_cols, binary_to_decimal_default_problems,
     long_division_default_problems,
 };
 
@@ -617,6 +618,33 @@ enum Command {
         exponent: DigitRange,
     },
 
+    /// Binary to decimal — each digit times its power of 2, then the
+    /// sum, on a printed scaffold (`1 × 2³ = 8`).
+    BinaryToDecimal {
+        #[command(flatten)]
+        global: GlobalArgs,
+
+        /// Default: a page, at most 12.
+        #[arg(long)]
+        problems: Option<u32>,
+
+        /// Default: as many as fit (at most 3).
+        #[arg(long)]
+        cols: Option<u32>,
+
+        /// Places in each number, 2-8.
+        #[arg(long, default_value = "4")]
+        bits: u32,
+
+        /// Print each place's value (8 4 2 1) under the number.
+        #[arg(long)]
+        place_values: bool,
+
+        /// Blank problems print only the number and room, no scaffold.
+        #[arg(long)]
+        plain: bool,
+    },
+
     /// Mean (average) of a small data set — add the values, then divide
     /// by how many there are.
     Mean {
@@ -981,6 +1009,24 @@ fn resolve(command: Command) -> Resolved {
                 num_problems: problems,
                 cols,
                 worksheet: WorksheetType::Powers { base, exponent },
+            }
+        }
+        Command::BinaryToDecimal {
+            global,
+            problems,
+            cols,
+            bits,
+            place_values,
+            plain,
+        } => {
+            let cols = cols.unwrap_or_else(|| binary_to_decimal_default_cols(bits, place_values));
+            let problems =
+                problems.unwrap_or_else(|| binary_to_decimal_default_problems(bits, place_values, cols));
+            Resolved {
+                global,
+                num_problems: problems,
+                cols,
+                worksheet: WorksheetType::BinaryToDecimal { bits, place_values, plain },
             }
         }
         Command::Mean {

@@ -361,6 +361,30 @@ measured_width_cm = 11.589
 measured_height_cm = 2.572
 
 [[cell]]
+id = "binary-to-decimal-4"
+label = "binary to decimal 1111 (4 places, worked)"
+width_cm = 7.0
+height_cm = 4.9
+measured_width_cm = 6.922
+measured_height_cm = 4.844
+
+[[cell]]
+id = "binary-to-decimal-8"
+label = "binary to decimal 11111111 (8 places, worked)"
+width_cm = 9.0
+height_cm = 7.6
+measured_width_cm = 8.980
+measured_height_cm = 7.553
+
+[[cell]]
+id = "binary-to-decimal-8-place-values"
+label = "binary to decimal 11111111 (8 places, place values, worked)"
+width_cm = 9.0
+height_cm = 8.0
+measured_width_cm = 8.980
+measured_height_cm = 7.954
+
+[[cell]]
 id = "percent-of-widest"
 label = "percent of (99 % av 999 = 989,01)"
 width_cm = 8.6
