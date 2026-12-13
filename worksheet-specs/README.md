@@ -53,16 +53,6 @@ its spec in the same change.
 Items that span several specs. Each affected spec has its own bullet
 too; this is where the shared fix and the overall picture live.
 
-* [bug] **Sheets with no problems.** When a generator finds nothing,
-  the typst template fails with "unexpected comma" (returned as a 400
-  carrying the raw typst error), or, for algebra-one-step, renders a
-  blank page with a 200. Seen in: subtract (force with 1,1; ripple with
-  a 1-2 digit top), fraction-mult (e.g. `denominators=12&unit_only=true&max_whole=11`),
-  decimal-multiply (`multiplier_min=0&multiplier_max=0`),
-  algebra-one-step (subtract only, every b > every x). One fix covers
-  all: in `Document::from_params` (`crates/core/src/lib.rs`), bail with
-  a readable message when the generator returns no problems. Do this
-  before the subtract and algebra-one-step Custom rows.
 * [bug] **Generators that don't pad.** CLAUDE.md says narrow
   constraint spaces fill the page with `pad_with_duplicates`;
   fraction-mult, algebra-two-step and algebra-square-root don't, so

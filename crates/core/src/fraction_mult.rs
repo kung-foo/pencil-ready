@@ -76,8 +76,9 @@ fn generate_problems(params: &WorksheetParams) -> Vec<Vec<u32>> {
         all.truncate(total);
     }
 
-    // If too few were possible, just return what we have — the template
-    // will catch under-count and bail with a clear error.
+    // If too few were possible, return what we have: a short page (not
+    // padded; see the TODO in worksheet-specs/fractions/fraction-mult.md).
+    // None at all is rejected in `Document::from_params`.
     all.into_iter()
         .map(|(w, n, d)| vec![w, n, d])
         .collect()
