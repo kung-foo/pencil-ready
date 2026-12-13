@@ -817,6 +817,65 @@ square-vs-root rendering off `form` (forms 0–2 are square, 3–5 are
 root) and the per-form LHS layout off the same field — callers don't
 need to flag families separately.
 
+## Powers
+
+Kind `powers`: evaluate `bᵉ` by writing it out as repeated
+multiplication, then multiplying.
+
+```
+3⁴ = 3 × 3 × 3 × 3
+   = 81
+```
+
+`b⁰` and `b¹` have nothing to write out, so they solve on one row
+(`5⁰ = 1`, `5¹ = 5`). `0⁰` is 1 in the answer key. The multiply sign
+follows the locale (`×` US, `·` Norway); `--symbol` overrides it.
+
+### Parameters
+
+- `base: DigitRange` — base range, 0-12 (`2` for one base). Default `1-4`.
+- `exponent: DigitRange` — exponent range, 0-10. Default `1-4`.
+
+Pairs whose answer passes 999 999 are left out, so e.g. `base=0-12,
+exponent=0-10` drops `10⁶` but keeps `3¹⁰`. A range with no pair left
+is a 400.
+
+Levels: writing powers out (`1-4` × `1-4`, answers up to 256); zero
+exponents (`0-8` × `0-5`, up to `8⁵ = 32768`).
+
+### Problem generation
+
+1. Every `(base, exponent)` pair in the ranges with an answer in bounds.
+2. Shuffle; take `num_problems`.
+3. If the ranges allow it, make sure the sheet has one `b⁰` with
+   `b > 0` and one `1ʸ` with `y ≥ 2`, swapping out a drawn problem
+   that is neither.
+4. Pad with duplicates if the pool is short.
+5. Move an ordinary power (base and exponent both ≥ 2) to the front,
+   so a worked first problem shows a real multiplication.
+
+The default sheet is 12 problems: 3 columns × 4 at level 1, 2 × 6 at
+level 2. A narrower range gets fewer — never more than a page holds,
+or than the ranges have distinct problems in whole rows (`base=2,
+exponent=0-10` has 11, one column, so 7 on the page).
+
+### Layout component
+
+```typst
+powers-problem((3, 4, 81), opts: (widest: (4, 4), widest-power: (4, 4)))  // blank
+powers-problem((3, 4, 81), mode: "worked", opts: (operator: [#sym.dot.op]))
+```
+
+`data` is `(base, exponent, answer)`. Two rows with the `=` signs in one
+column, like the algebra sheets; a blank cell prints `bᵉ =` and keeps
+the room below; the answer key puts the answer on the first row. Fira
+Math throughout, the exponent in math mode at the font's 72% script
+size, at the 18pt horizontal problem size. Column widths come from
+measuring the widest pairs the ranges allow (`powers::widest`, passed as
+`widest-power` and `widest`), so every cell on a sheet lays out the
+same; `powers::cell_size_cm` computes the same width from measured glyph
+widths (`powers-*` in `cell-sizes.toml`).
+
 ## Angles on a Straight Line
 
 Kind `line-angles`: rays from one point on a straight line split its

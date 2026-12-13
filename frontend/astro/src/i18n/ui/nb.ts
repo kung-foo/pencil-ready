@@ -255,6 +255,10 @@ export const nb: UiStrings = {
             { label: "Tre regneoperasjoner", example: "5 + 6 · 2 − 3" },
             { label: "Parentes først", example: "(5 + 6) · 2" },
         ],
+        powers: [
+            { label: "Skrive ut potenser", example: "3⁴ = 3 · 3 · 3 · 3" },
+            { label: "Eksponent null", example: "5⁰ = 1" },
+        ],
         "line-angles": [
             { label: "Én vinkel gitt", example: "35°; x = 145°" },
             { label: "To vinkler gitt", example: "100°; 35°; x = 45°" },

@@ -54,6 +54,7 @@ export const WORKSHEET_KINDS = [
     "decimal-subtract",
     "decimal-multiply",
     "order-of-ops",
+    "powers",
     "mean",
     "line-angles",
     "triangle-angles",
@@ -224,6 +225,11 @@ export type KindConfig =
           scaffold?: boolean;
       }
     | {
+          kind: "powers";
+          /** Concept-level preset id (see `lib/levels.ts`). */
+          level?: string;
+      }
+    | {
           kind: "line-angles";
           /** Concept-level preset id (see `lib/levels.ts`). */
           level?: string;
@@ -374,6 +380,7 @@ export function parseConfig(
                 level: s("level"),
             };
         case "order-of-ops":
+        case "powers":
         case "line-angles":
         case "triangle-angles":
             return { ...shared, kind, level: s("level") };

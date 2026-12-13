@@ -31,6 +31,7 @@ mod rng;
 mod subtract;
 mod triangle_angles;
 mod line_angles;
+mod powers;
 
 mod document;
 mod world;
@@ -447,6 +448,16 @@ pub enum WorksheetType {
         /// Layout of the division half of the scaffold.
         style: DivisionStyle,
     },
+    /// Powers: evaluate `bᵉ` by writing it out as repeated
+    /// multiplication. Problems encode `[base, exponent, answer]`; see
+    /// `powers.rs`.
+    Powers {
+        /// Base range, 0-12.
+        base: DigitRange,
+        /// Exponent range, 0-10. Pairs whose answer passes 999 999 are
+        /// left out.
+        exponent: DigitRange,
+    },
     /// Angles on a straight line: rays from one point split its 180°;
     /// all angles but one are given, find x. Problems encode
     /// `[..angles, unknown, flip]`; see `line_angles.rs`.
@@ -561,6 +572,7 @@ impl WorksheetType {
             WorksheetType::Mean { .. } => "mean-problem",
             WorksheetType::TriangleAngles { .. } => "geometry-triangle-angles-problem",
             WorksheetType::LineAngles { .. } => "geometry-line-angles-problem",
+            WorksheetType::Powers { .. } => "powers-problem",
         }
     }
 
@@ -774,6 +786,10 @@ impl WorksheetType {
                 ANGLE_ROW_CELL_W + 2.0 * SEPARATOR_INSET_CM,
                 ANGLE_ROW_CELL_H + 2.0 * SEPARATOR_INSET_CM,
             ),
+
+            // Powers: two `equation-rows`-style rows, as wide as the
+            // widest pair the ranges allow (`powers-*` in cell-sizes.toml).
+            WorksheetType::Powers { base, exponent } => powers::cell_size_cm(*base, *exponent),
         }
     }
 
@@ -912,6 +928,14 @@ impl WorksheetType {
             }
             // Angles are at most 3 digits (180 in the subtraction).
             WorksheetType::TriangleAngles { .. } | WorksheetType::LineAngles { .. } => 3,
+            // The largest answer the ranges allow.
+            WorksheetType::Powers { base, exponent } => document::digit_count(
+                powers::candidates(*base, *exponent)
+                    .into_iter()
+                    .filter_map(|(b, e)| powers::power(b, e))
+                    .max()
+                    .unwrap_or(1),
+            ),
         }
     }
 }
@@ -1005,6 +1029,31 @@ pub fn multiply_default_problems(digits: &[DigitRange], grid: bool, cols: u32, m
     let (_, area_h) = common_content_area_cm(HEADER_HEIGHT_CM);
     let rows = ((area_h / h).floor() as u32).max(1);
     (cols * rows).min(max)
+}
+
+/// Default grid columns for a powers worksheet: as many as fit every
+/// paper, at most three. Shared by the server and CLI.
+pub fn powers_default_cols(base: DigitRange, exponent: DigitRange) -> u32 {
+    let (w, _) = powers::cell_size_cm(base, exponent);
+    let (area_w, _) = common_content_area_cm(HEADER_HEIGHT_CM);
+    ((area_w / w).floor() as u32).clamp(1, 3)
+}
+
+/// Problems on a default powers sheet: 3 × 4 at level 1, 2 × 6 at
+/// level 2.
+pub const POWERS_DEFAULT_PROBLEMS: u32 = 12;
+
+/// Default problem count for powers: [`POWERS_DEFAULT_PROBLEMS`], but no
+/// more than a page holds at `cols` columns, nor than the ranges have
+/// distinct problems (rounded down to whole rows), so a narrow range
+/// like `base=2` doesn't repeat by default.
+pub fn powers_default_problems(base: DigitRange, exponent: DigitRange, cols: u32) -> u32 {
+    let (_, h) = powers::cell_size_cm(base, exponent);
+    let (_, area_h) = common_content_area_cm(HEADER_HEIGHT_CM);
+    let page = cols * ((area_h / h).floor() as u32).max(1);
+    let pool = powers::pool_size(base, exponent) as u32;
+    let whole_rows = (pool / cols.max(1)) * cols;
+    POWERS_DEFAULT_PROBLEMS.min(page).min(whole_rows.max(cols))
 }
 
 pub(crate) fn vertical_stack_width(max_digits: u32) -> f32 {
@@ -1577,6 +1626,7 @@ impl Document {
             WorksheetType::Mean { .. } => mean::generate(params)?,
             WorksheetType::TriangleAngles { .. } => triangle_angles::generate(params)?,
             WorksheetType::LineAngles { .. } => line_angles::generate(params)?,
+            WorksheetType::Powers { .. } => powers::generate(params)?,
         };
         let chrome = Chrome::from_params(params);
         let max_digits = sheet.worksheet.max_digits_bound();
@@ -2147,6 +2197,21 @@ fn validate_worksheet_params(params: &WorksheetParams) -> Result<()> {
         WorksheetType::LineAngles { rays } => {
             if !line_angles::RAYS.contains(rays) {
                 bail!("rays must be one of {:?}, got {rays}", line_angles::RAYS);
+            }
+        }
+        WorksheetType::Powers { base, exponent } => {
+            if base.max > powers::MAX_BASE {
+                bail!("base must be at most {}, got {base}", powers::MAX_BASE);
+            }
+            if exponent.max > powers::MAX_EXPONENT {
+                bail!("exponent must be at most {}, got {exponent}", powers::MAX_EXPONENT);
+            }
+            if powers::pool_size(*base, *exponent) == 0 {
+                bail!(
+                    "no powers with base {base} and exponent {exponent} have an answer \
+                     of at most {}",
+                    powers::MAX_ANSWER
+                );
             }
         }
         WorksheetType::Mean { count, digits, .. } => {

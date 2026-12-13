@@ -17,7 +17,7 @@ use clap::{Parser, Subcommand, ValueEnum};
 use pencil_ready_core::{
     BorrowMode, CarryMode, DigitRange, DivisionStyle, Fonts, Locale, OutputFormat, Paper,
     WorksheetParams,
-    WorksheetType, compile_typst, generate, generate_typst_source, long_division_default_cols, multiply_default_cols, multiply_default_problems,
+    WorksheetType, compile_typst, generate, generate_typst_source, long_division_default_cols, multiply_default_cols, multiply_default_problems, powers_default_cols, powers_default_problems,
     long_division_default_problems,
 };
 
@@ -594,6 +594,29 @@ enum Command {
         parens: bool,
     },
 
+    /// Powers — write `bᵉ` out as repeated multiplication, then
+    /// multiply (`3⁴ = 3 × 3 × 3 × 3 = 81`).
+    Powers {
+        #[command(flatten)]
+        global: GlobalArgs,
+
+        /// Default: 12, fewer if a page or the ranges hold fewer.
+        #[arg(long)]
+        problems: Option<u32>,
+
+        /// Default: as many as fit (at most 3).
+        #[arg(long)]
+        cols: Option<u32>,
+
+        /// Base range, 0-12. N for one base (e.g. 2), N-M for a range.
+        #[arg(long, default_value = "1-4")]
+        base: DigitRange,
+
+        /// Exponent range, 0-10. Powers past 999 999 are left out.
+        #[arg(long, default_value = "1-4")]
+        exponent: DigitRange,
+    },
+
     /// Mean (average) of a small data set — add the values, then divide
     /// by how many there are.
     Mean {
@@ -944,6 +967,22 @@ fn resolve(command: Command) -> Resolved {
                 use_parens: parens,
             },
         },
+        Command::Powers {
+            global,
+            problems,
+            cols,
+            base,
+            exponent,
+        } => {
+            let cols = cols.unwrap_or_else(|| powers_default_cols(base, exponent));
+            let problems = problems.unwrap_or_else(|| powers_default_problems(base, exponent, cols));
+            Resolved {
+                global,
+                num_problems: problems,
+                cols,
+                worksheet: WorksheetType::Powers { base, exponent },
+            }
+        }
         Command::Mean {
             global,
             problems,

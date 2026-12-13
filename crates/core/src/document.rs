@@ -289,6 +289,12 @@ fn opts_body(
             var = opts.variable,
             h = row_height_cm - 2.0 * crate::SEPARATOR_INSET_CM,
         ),
+        // The widest pairs the ranges allow, which the component measures
+        // to size its columns; same pairs `cell_size_cm` sizes the cell by.
+        WorksheetType::Powers { base, exponent } => {
+            let ((lb, le), (rb, re)) = crate::powers::widest(*base, *exponent).unwrap_or(((1, 1), (1, 1)));
+            format!("operator: {operator_arg}, widest-power: ({lb}, {le}), widest: ({rb}, {re})")
+        }
         WorksheetType::Mean {
             scaffold, style, ..
         } => format!(
@@ -624,6 +630,7 @@ pub(crate) fn render_document(doc: &Document) -> Result<String> {
 #import "/lib/problems/statistics/mean.typ": mean-problem
 #import "/lib/problems/geometry/triangle-angles.typ": geometry-triangle-angles-problem
 #import "/lib/problems/geometry/line-angles.typ": geometry-line-angles-problem
+#import "/lib/problems/powers/powers.typ": powers-problem
 
 #set document(
   title: "{doc_title}",

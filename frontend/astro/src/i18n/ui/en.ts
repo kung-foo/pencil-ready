@@ -269,6 +269,10 @@ export const en = {
             { label: "Three operations", example: "5 + 6 × 2 − 3" },
             { label: "Parentheses first", example: "(5 + 6) × 2" },
         ],
+        powers: [
+            { label: "Writing powers out", example: "3⁴ = 3 × 3 × 3 × 3" },
+            { label: "Zero exponents", example: "5⁰ = 1" },
+        ],
         "line-angles": [
             { label: "One angle given", example: "35°, x = 145°" },
             { label: "Two angles given", example: "100°, 35°, x = 45°" },
