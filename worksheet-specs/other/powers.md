@@ -37,3 +37,8 @@ solved:   3⁴ = 3 · 3 · 3 · 3
   writes out the multiplication first
 * Level 2 tops out at 8⁵ = 32768, on purpose: it's multi-digit
   multiplication practice
+
+## TODO
+
+* A Custom range narrow enough to leave one power makes a two-problem
+  sheet (base 12, exponent 5–10 is just 12⁵ twice)
