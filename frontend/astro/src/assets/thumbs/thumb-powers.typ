@@ -1,22 +1,22 @@
-// Thumbnail: three worked powers — two written out as repeated
-// multiplication and one zero exponent — answers in the handwriting
-// font. US notation (×); thumb-powers-nb.typ is the Norwegian one.
+// Thumbnail: two worked powers, 3² and 4³, written out as repeated
+// multiplication with the working in the handwriting font. Two
+// problems on a narrow page, so the text reads at card size. US
+// notation (×); thumb-powers-nb.typ is the Norwegian one.
 #import "/lib/thumb-page.typ": thumb-page, thumb-answer-style
 #import "/lib/problems/powers/powers.typ": powers-problem
 
-#show: thumb-page.with(width: 190pt)
+#show: thumb-page.with(width: 165pt)
 
 #let power(data) = powers-problem(
   data,
   mode: "worked",
-  opts: (operator: [#sym.times], widest: (3, 4), widest-power: (3, 4), ..thumb-answer-style),
+  opts: (operator: [#sym.times], widest: (4, 3), widest-power: (4, 3), ..thumb-answer-style),
 )
 
 #grid(
   columns: 1fr,
-  rows: (1fr, 1fr, 1fr),
+  rows: (1fr, 1fr),
   align: center + horizon,
-  power((2, 3, 8)),
-  power((3, 4, 81)),
-  power((5, 0, 1)),
+  power((3, 2, 9)),
+  power((4, 3, 64)),
 )
