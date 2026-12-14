@@ -99,6 +99,10 @@ pub const FIXTURES: &[Fixture] = &[
     Fixture { id: "powers-level-1", label: "powers 4⁴ (level 1 widest, worked)", snippet: r#"powers-problem((4, 4, 256), mode: "worked", opts: (widest: (4, 4), widest-power: (4, 4)))"# },
     Fixture { id: "powers-level-2", label: "powers 8⁵ (level 2 widest, worked)", snippet: r#"powers-problem((8, 5, 32768), mode: "worked", opts: (widest: (8, 5), widest-power: (8, 5)))"# },
     Fixture { id: "powers-ten-factors", label: "powers 3¹⁰ (ten factors, worked)", snippet: r#"powers-problem((3, 10, 59049), mode: "worked", opts: (widest: (3, 10), widest-power: (3, 10)))"# },
+    // --- binary to decimal: worked, all-ones (the widest sum) ---
+    Fixture { id: "binary-to-decimal-4", label: "binary to decimal 1111 (4 places, worked)", snippet: r#"binary-to-decimal-problem((15,), mode: "worked", opts: (bits: 4))"# },
+    Fixture { id: "binary-to-decimal-8", label: "binary to decimal 11111111 (8 places, worked)", snippet: r#"binary-to-decimal-problem((255,), mode: "worked", opts: (bits: 8))"# },
+    Fixture { id: "binary-to-decimal-8-place-values", label: "binary to decimal 11111111 (8 places, place values, worked)", snippet: r#"binary-to-decimal-problem((255,), mode: "worked", opts: (bits: 8, place-values: true))"# },
     Fixture { id: "percent-of-widest", label: "percent of (99 % av 999 = 989,01)", snippet: r#"percent-of-problem((99, 999, 98901, 2), mode: "worked", opts: (operator: [#sym.dot.op], percent-suffix: "\u{a0}%", of: "av", decimal-sep: ","))"# },
 
     // --- algebra two-step ---
@@ -130,6 +134,7 @@ pub fn preamble() -> &'static str {
 #import "/lib/problems/geometry/triangle-angles.typ": geometry-triangle-angles-problem
 #import "/lib/problems/geometry/line-angles.typ": geometry-line-angles-problem
 #import "/lib/problems/powers/powers.typ": powers-problem
+#import "/lib/problems/binary/to-decimal.typ": binary-to-decimal-problem
 #import "/lib/problems/factors/gcf.typ": gcf-problem
 #import "/lib/problems/factors/pairs.typ": factor-pairs-problem
 #import "/lib/problems/factors/prime.typ": prime-factors-problem

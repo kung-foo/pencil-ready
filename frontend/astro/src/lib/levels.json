@@ -424,6 +424,20 @@
             }
         }
     ],
+    "binary-to-decimal": [
+        {
+            "note": "4 places, always written in full (0101): 15 numbers. Two columns of four on a page, or of three with the place-value row.",
+            "params": {
+                "bits": 4
+            }
+        },
+        {
+            "note": "8 places, always written in full (00101101). The cell is 9.0cm wide, just two columns; two rows a page.",
+            "params": {
+                "bits": 8
+            }
+        }
+    ],
     "line-angles": [
         {
             "note": "One ray: two angles on the line, one given, x = 180° − a.",

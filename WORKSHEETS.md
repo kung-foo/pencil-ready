@@ -852,7 +852,9 @@ exponents (`0-8` × `0-5`, up to `8⁵ = 32768`).
    that is neither.
 4. Pad with duplicates if the pool is short.
 5. Move an ordinary power (base and exponent both ≥ 2) to the front,
-   so a worked first problem shows a real multiplication.
+   so a worked first problem shows a real multiplication. If none was
+   drawn (a very short sheet), one from the rest of the pool replaces
+   a drawn problem first, keeping the x⁰ and 1ʸ guarantees.
 
 The default sheet is 12 problems: 3 columns × 4 at level 1, 2 × 6 at
 level 2. A narrower range gets fewer — never more than a page holds,
@@ -875,6 +877,70 @@ measuring the widest pairs the ranges allow (`powers::widest`, passed as
 `widest-power` and `widest`), so every cell on a sheet lays out the
 same; `powers::cell_size_cm` computes the same width from measured glyph
 widths (`powers-*` in `cell-sizes.toml`).
+
+## Binary to Decimal
+
+Kind `binary-to-decimal`: convert a binary number to decimal on a
+printed scaffold, one row per place: the digit times its power of 2,
+the value, then the sum. Spec: `worksheet-specs/binary/binary-to-decimal.md`.
+
+```
+  1 0 1 1
+  | | | └── 1 × 2⁰ = 1
+  | | └──── 1 × 2¹ = 2
+  | └────── 0 × 2² = 0
++ └──────── 1 × 2³ = 8
+  ────────────────────
+                    11
+```
+
+A blank problem prints the scaffold with blanks for each digit, each
+value and the sum; the answer key prints `1011 = 11` in a box the size
+of the problem. The multiply sign follows the locale (`×` US, `·`
+Norway).
+
+### Parameters
+
+- `bits: u32` — places in each number, 2-8. Default 4.
+- `place_values: bool` — print each place's value (8 4 2 1) in boxes
+  under the number. Default false.
+- `plain: bool` — blank problems print only the number, `=` and the
+  room, no scaffold; worked problems and the answer key are unchanged.
+  Default false (the configurator shows it inverted, as "Print the
+  scaffold", on).
+
+Levels: 4 digits (`bits=4`); 8 digits (`bits=8`). The configurator also
+shows the scaffold and place-value toggles.
+
+### Problem generation
+
+1. Every number with `bits` places except 0: 1 to 2ᵇⁱᵗˢ − 1, always
+   written with all places (`0101`).
+2. Shuffle; take `num_problems`; pad with duplicates if the pool is
+   short (4 places have 15 numbers).
+3. The first problem is a number with at least two 1s and a 0, chosen
+   from the whole pool before it's cut to size, so a worked first
+   problem shows a sum and a place that adds nothing. 2 places have no
+   such number (01, 10, 11); then the first problem is whatever was
+   drawn.
+
+Default sheet: a page at the default columns, at most 12 — 8 at 4
+places (2 × 4; 6 with place values), 4 at 8 places (2 × 2).
+
+### Layout component
+
+```typst
+binary-to-decimal-problem((11,), opts: (bits: 4))                  // blank scaffold
+binary-to-decimal-problem((181,), mode: "worked", opts: (bits: 8, place-values: true))
+```
+
+`data` is `(value,)`. Text at `problem-text-size-scaffold` (16pt). Each
+row's digit sits in a box as wide as the widest digit, so the `×` and
+`=` line up even in the thumbnails' handwriting font. The place-value
+row keeps the digit spacing, so at 7-8 places its text shrinks to fit
+128. Cell sizes are measured per place count
+(`binary_to_decimal::cell_size_cm`, `binary-to-decimal-*` in
+`cell-sizes.toml`); 8 places comes to 9.0cm, just two columns.
 
 ## Angles on a Straight Line
 

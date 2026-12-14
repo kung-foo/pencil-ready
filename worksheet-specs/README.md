@@ -9,7 +9,8 @@ what the code does.
 Folders follow the site's sections (`WORKSHEET_SECTIONS` in
 `frontend/astro/src/lib/worksheet-info.ts`): `arithmetic/`, `drills/`,
 `long-form/`, `factors/`, `fractions/`, `decimals/`, `percent/`,
-`statistics/`, `geometry/`, `pre-algebra/`, plus `other/` (powers).
+`statistics/`, `geometry/`, `pre-algebra/`, `binary/`, plus `other/`
+(powers).
 Each file is named after its kind (`fraction-add.md` for `fraction-add`).
 
 ## Format

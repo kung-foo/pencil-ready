@@ -54,6 +54,7 @@ export const nb: UiStrings = {
             statistics: "Statistikk",
             geometry: "Geometri",
             preAlgebra: "Algebra",
+            binary: "Binærtall",
         },
     },
     worksheet: {
@@ -138,6 +139,8 @@ export const nb: UiStrings = {
         allowWhole: "Tillat hele tall som svar",
         workingOut: "Utregning",
         printStack: "Skriv ut oppstillingen for addisjon",
+        placeValues: "Plassverdier under tallet (8 4 2 1)",
+        printScaffold: "Skriv ut hjelpelinjene",
         factorBlanks: "En strek for hver faktor",
         exactPairRows: "Bare så mange rader som det er par",
         families: "Oppgavetyper",
@@ -257,6 +260,10 @@ export const nb: UiStrings = {
             { label: "To regneoperasjoner", example: "5 + 6 · 2" },
             { label: "Tre regneoperasjoner", example: "5 + 6 · 2 − 3" },
             { label: "Parentes først", example: "(5 + 6) · 2" },
+        ],
+        "binary-to-decimal": [
+            { label: "4 sifre", example: "1011 = 11" },
+            { label: "8 sifre", example: "00101101 = 45" },
         ],
         powers: [
             { label: "Skrive ut potenser", example: "3⁴ = 3 · 3 · 3 · 3" },

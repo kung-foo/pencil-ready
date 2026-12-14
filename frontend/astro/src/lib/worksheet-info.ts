@@ -74,6 +74,11 @@ export const WORKSHEET_SECTIONS: ReadonlyArray<{
             "algebra-square-root",
         ],
     },
+    {
+        // After pre-algebra: builds on powers of two.
+        id: "binary",
+        kinds: ["binary-to-decimal"],
+    },
 ];
 
 /** The homepage anchor for a section: kebab-case of its key, English in

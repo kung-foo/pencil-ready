@@ -908,6 +908,36 @@ function KindSpecific({
             );
         }
 
+        case "binary-to-decimal": {
+            const levels = levelsFor(cfg.kind) ?? [];
+            const current = cfg.level ?? defaultLevel(cfg.kind);
+            return (
+                <div className="space-y-4">
+                    <LevelPicker
+                        levels={levels}
+                        copy={levelStrings["binary-to-decimal"]}
+                        ui={ui}
+                        value={current}
+                        onChange={(v) => patch("level", v)}
+                    />
+                    <FieldGroup label={ui.workingOut}>
+                        <OpToggle
+                            id="binary-scaffold"
+                            label={ui.printScaffold}
+                            checked={!(cfg.plain ?? false)}
+                            onChange={(v) => patch("plain", !v)}
+                        />
+                        <OpToggle
+                            id="binary-place-values"
+                            label={ui.placeValues}
+                            checked={cfg.place_values ?? false}
+                            onChange={(v) => patch("place_values", v)}
+                        />
+                    </FieldGroup>
+                </div>
+            );
+        }
+
         case "algebra-square-root": {
             const onSquares = cfg.squares ?? false;
             const onRoots = cfg.roots ?? false;

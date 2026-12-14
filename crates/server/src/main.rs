@@ -30,6 +30,7 @@ use pencil_ready_core::{
     Paper,
     WorksheetParams, WorksheetType, factor_pairs_default_problems, generate, long_division_default_cols, multiply_default_cols, multiply_default_problems,
     long_division_default_problems, powers_default_cols, powers_default_problems,
+    binary_to_decimal_default_cols, binary_to_decimal_default_problems,
 };
 use serde::Deserialize;
 use tower_http::compression::CompressionLayer;
@@ -1924,6 +1925,68 @@ async fn handle_powers(
 
 #[derive(Debug, Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
+struct BinaryToDecimalSpecific {
+    /// Places in each number, 2-8. Every number is written with all of
+    /// them (`0101`); all zeros is left out. Default 4.
+    #[serde(default)]
+    #[param(minimum = 2, maximum = 8)]
+    bits: Option<u32>,
+    /// Print each place's value (8 4 2 1) in boxes under the number.
+    /// Default false.
+    #[serde(default, deserialize_with = "deserialize_loose_bool")]
+    place_values: Option<bool>,
+    /// Blank problems print only the number and room for the working,
+    /// no scaffold. Worked problems and the answer key are unchanged.
+    /// Default false.
+    #[serde(default, deserialize_with = "deserialize_loose_bool")]
+    plain: Option<bool>,
+}
+
+impl BinaryToDecimalSpecific {
+    fn build(self, shared: SharedParams) -> Result<(OutputFormat, WorksheetParams)> {
+        let bits = self.bits.unwrap_or(4);
+        let place_values = self.place_values.unwrap_or(false);
+        // An omitted `cols` defaults to as many as fit (8 places: two),
+        // and the problem count to a page, at most 12.
+        let cols = shared
+            .cols
+            .unwrap_or_else(|| binary_to_decimal_default_cols(bits, place_values));
+        let problems = binary_to_decimal_default_problems(bits, place_values, cols);
+        let plain = self.plain.unwrap_or(false);
+        Ok(shared.fold(
+            WorksheetType::BinaryToDecimal { bits, place_values, plain },
+            problems,
+            cols,
+        ))
+    }
+}
+
+/// Binary to decimal
+///
+/// Convert a binary number to decimal on a printed scaffold: each digit
+/// times its power of 2 (1 × 2³ = 8), then the sum.
+#[utoipa::path(
+    get,
+    path = "/api/worksheets/binary-to-decimal",
+    operation_id = "binary_to_decimal",
+    params(SharedParams, BinaryToDecimalSpecific),
+    responses(
+        (status = 200, response = WorksheetFile),
+        (status = 400, response = InvalidParams),
+    ),
+    tag = "worksheets",
+)]
+async fn handle_binary_to_decimal(
+    State(s): State<Arc<AppState>>,
+    Query(shared): Query<SharedParams>,
+    Query(p): Query<BinaryToDecimalSpecific>,
+    headers: HeaderMap,
+) -> Response {
+    render(&s, "binary-to-decimal", p.build(shared), &headers)
+}
+
+#[derive(Debug, Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
 struct LineAnglesSpecific {
     /// Rays from the point on the line: 1 (two angles, x = 180 − a) or
     /// 2 (three angles, x = 180 − (a + b)). Default 1.
@@ -2508,6 +2571,7 @@ fn api_routes() -> OpenApiRouter<Arc<AppState>> {
         .routes(routes!(handle_decimal_multiply))
         .routes(routes!(handle_order_of_ops))
         .routes(routes!(handle_powers))
+        .routes(routes!(handle_binary_to_decimal))
         .routes(routes!(handle_mean))
         .routes(routes!(handle_line_angles))
         .routes(routes!(handle_triangle_angles))
@@ -2793,6 +2857,7 @@ mod tests {
             "decimal-multiply",
             "order-of-ops",
             "powers",
+            "binary-to-decimal",
             "mean",
             "line-angles",
             "triangle-angles",
@@ -2849,6 +2914,7 @@ mod tests {
                 "decimal-multiply" => build!(DecimalMultiplySpecific),
                 "order-of-ops" => build!(OrderOfOpsSpecific),
                 "powers" => build!(PowersSpecific),
+                "binary-to-decimal" => build!(BinaryToDecimalSpecific),
                 "mean" => build!(MeanSpecific),
                 "line-angles" => build!(LineAnglesSpecific),
                 "triangle-angles" => build!(TriangleAnglesSpecific),

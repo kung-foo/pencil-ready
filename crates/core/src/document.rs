@@ -289,6 +289,12 @@ fn opts_body(
             var = opts.variable,
             h = row_height_cm - 2.0 * crate::SEPARATOR_INSET_CM,
         ),
+        WorksheetType::BinaryToDecimal { bits, place_values, plain } => {
+            format!(
+                "operator: {operator_arg}, bits: {bits}, place-values: {place_values}, scaffold: {}",
+                !plain
+            )
+        }
         // The widest pairs the ranges allow, which the component measures
         // to size its columns; same pairs `cell_size_cm` sizes the cell by.
         WorksheetType::Powers { base, exponent } => {
@@ -631,6 +637,7 @@ pub(crate) fn render_document(doc: &Document) -> Result<String> {
 #import "/lib/problems/geometry/triangle-angles.typ": geometry-triangle-angles-problem
 #import "/lib/problems/geometry/line-angles.typ": geometry-line-angles-problem
 #import "/lib/problems/powers/powers.typ": powers-problem
+#import "/lib/problems/binary/to-decimal.typ": binary-to-decimal-problem
 
 #set document(
   title: "{doc_title}",

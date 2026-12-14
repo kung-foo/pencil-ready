@@ -60,6 +60,7 @@ export const en = {
             statistics: "Statistics",
             geometry: "Geometry",
             preAlgebra: "Pre-algebra",
+            binary: "Binary numbers",
         },
     },
     worksheet: {
@@ -147,6 +148,8 @@ export const en = {
         allowWhole: "Allow whole-number answers",
         workingOut: "Working out",
         printStack: "Print the addition stack",
+        placeValues: "Place values under the number (8 4 2 1)",
+        printScaffold: "Print the scaffold",
         factorBlanks: "A blank for each factor",
         exactPairRows: "Only as many rows as pairs",
         families: "Families",
@@ -271,6 +274,10 @@ export const en = {
             { label: "Two operations", example: "5 + 6 × 2" },
             { label: "Three operations", example: "5 + 6 × 2 − 3" },
             { label: "Parentheses first", example: "(5 + 6) × 2" },
+        ],
+        "binary-to-decimal": [
+            { label: "4 digits", example: "1011 = 11" },
+            { label: "8 digits", example: "00101101 = 45" },
         ],
         powers: [
             { label: "Writing powers out", example: "3⁴ = 3 × 3 × 3 × 3" },
