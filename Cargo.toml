@@ -9,6 +9,18 @@ members = ["crates/*"]
 [workspace.package]
 edition = "2024"
 
+# Dev profile tuned for the edit loop. Our crates keep line tables
+# (backtraces still have file:line); dependencies get no debuginfo and
+# are optimized, since typst unoptimized is ~15x slower (stories
+# generate: 68s -> 4.4s) and full debuginfo made the binaries ~700 MB
+# to link on every rebuild. Release builds are unaffected.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+opt-level = 2
+
 # Centralized dependency versions — like pinning versions in go.mod,
 # but shared across all workspace members. Individual crates opt in
 # with `dep.workspace = true` in their own Cargo.toml.
