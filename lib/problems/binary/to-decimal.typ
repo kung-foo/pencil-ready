@@ -126,11 +126,14 @@
         } else {
           (blank(0.7em), blank(1.8em))
         }
-        place(dx: lines-x, dy: top + p * row, box(height: row, grid(
+        // Centre the row's text in its box (the grid's `align` only
+        // places content within its cells), so the connector, drawn at
+        // the box's middle, points at the middle of the digits.
+        place(dx: lines-x, dy: top + p * row, box(height: row, align(horizon, grid(
           columns: (factor-w, value-w),
           align: (left + horizon, right + horizon),
           [#box(width: digit-w, align(center, d)) #op $2^#p$ #sym.eq], v,
-        )))
+        ))))
       }
       place(dy: top + (bits - 1) * row, box(height: row, align(horizon, sym.plus)))
       place(dy: top + bits * row + 0.15em, line(length: w, stroke: 1.2pt))
