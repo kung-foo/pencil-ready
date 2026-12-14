@@ -1929,6 +1929,7 @@ struct BinaryToDecimalSpecific {
     /// Places in each number, 2-8. Every number is written with all of
     /// them (`0101`); all zeros is left out. Default 4.
     #[serde(default)]
+    #[param(minimum = 2, maximum = 8)]
     bits: Option<u32>,
     /// Print each place's value (8 4 2 1) in boxes under the number.
     /// Default false.

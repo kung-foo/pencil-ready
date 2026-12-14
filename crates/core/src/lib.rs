@@ -1075,7 +1075,9 @@ pub const POWERS_DEFAULT_PROBLEMS: u32 = 12;
 pub fn powers_default_problems(base: DigitRange, exponent: DigitRange, cols: u32) -> u32 {
     let (_, h) = powers::cell_size_cm(base, exponent);
     let (_, area_h) = common_content_area_cm(HEADER_HEIGHT_CM);
-    let page = cols * ((area_h / h).floor() as u32).max(1);
+    // Saturating: an absurd `cols` must reach the paper-fit check and be
+    // rejected there, not overflow here.
+    let page = cols.saturating_mul(((area_h / h).floor() as u32).max(1));
     let pool = powers::pool_size(base, exponent) as u32;
     let whole_rows = (pool / cols.max(1)) * cols;
     POWERS_DEFAULT_PROBLEMS.min(page).min(whole_rows.max(cols))
@@ -1095,7 +1097,9 @@ pub fn binary_to_decimal_default_cols(bits: u32, place_values: bool) -> u32 {
 pub fn binary_to_decimal_default_problems(bits: u32, place_values: bool, cols: u32) -> u32 {
     let (_, h) = binary_to_decimal::cell_size_cm(bits, place_values);
     let (_, area_h) = common_content_area_cm(HEADER_HEIGHT_CM);
-    let page = cols * ((area_h / h).floor() as u32).max(1);
+    // Saturating: an absurd `cols` must reach the paper-fit check and be
+    // rejected there, not overflow here.
+    let page = cols.saturating_mul(((area_h / h).floor() as u32).max(1));
     let pool = binary_to_decimal::pool_size(bits.clamp(1, 8));
     let whole_rows = (pool / cols.max(1)) * cols;
     12.min(page).min(whole_rows.max(cols))

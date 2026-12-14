@@ -94,16 +94,18 @@ fn generate_problems(params: &WorksheetParams) -> Vec<Vec<u32>> {
     let mut rng = Rng::from_seed(params.seed);
     let mut pool: Vec<u32> = (1..=pool_size(bits)).collect();
     pool.shuffle(&mut rng);
-    let total = params.total_problems() as usize;
-    pool.truncate(total);
-    crate::pad_with_duplicates(&mut pool, total, &mut rng);
     // The first problem is the worked example when the sheet solves one:
     // lead with a number that has at least two 1s and a 0, so the
-    // example shows both a sum and a place that adds nothing.
+    // example shows both a sum and a place that adds nothing. Chosen
+    // from the whole pool before it's cut to size, so a short sheet
+    // still gets one. 2 places have none (01, 10, 11).
     let ordinary = |v: u32| v.count_ones() >= 2 && v.count_ones() < bits;
     if let Some(i) = pool.iter().position(|&v| ordinary(v)) {
         pool.swap(0, i);
     }
+    let total = params.total_problems() as usize;
+    pool.truncate(total);
+    crate::pad_with_duplicates(&mut pool, total, &mut rng);
     pool.into_iter().map(|v| vec![v]).collect()
 }
 
@@ -169,9 +171,14 @@ mod tests {
 
     #[test]
     fn worked_example_has_ones_and_a_zero() {
-        for seed in 0..50 {
-            let v = generate_problems(&params(4, 8, seed))[0][0];
-            assert!(v.count_ones() >= 2 && v.count_ones() < 4, "seed {seed}: {v:04b}");
+        // Short sheets too: the choice is made before the pool is cut.
+        for n in [1, 2, 3, 8] {
+            for seed in 0..200 {
+                let v = generate_problems(&params(4, n, seed))[0][0];
+                assert!(v.count_ones() >= 2 && v.count_ones() < 4, "{n} problems, seed {seed}: {v:04b}");
+            }
         }
+        // 2 places have no such number; the sheet still renders.
+        assert_eq!(generate_problems(&params(2, 3, 1)).len(), 3);
     }
 }

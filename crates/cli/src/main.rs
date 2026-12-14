@@ -1375,6 +1375,25 @@ fn run_all(global: GlobalArgs) -> Result<()> {
             4,
             2,
         ),
+        (
+            "powers",
+            WorksheetType::Powers {
+                base: DigitRange::new(1, 4),
+                exponent: DigitRange::new(1, 4),
+            },
+            12,
+            3,
+        ),
+        (
+            "binary-to-decimal",
+            WorksheetType::BinaryToDecimal {
+                bits: 4,
+                place_values: false,
+                plain: false,
+            },
+            8,
+            2,
+        ),
     ];
 
     let mut bodies = Vec::with_capacity(sheets.len());
@@ -1412,6 +1431,8 @@ fn run_all(global: GlobalArgs) -> Result<()> {
 #import "/lib/problems/decimal/multiply.typ": decimal-multiply-problem
 #import "/lib/problems/expression/order-of-ops.typ": order-of-ops-problem
 #import "/lib/problems/statistics/mean.typ": mean-problem
+#import "/lib/problems/powers/powers.typ": powers-problem
+#import "/lib/problems/binary/to-decimal.typ": binary-to-decimal-problem
 
 #set page(paper: "{paper}", margin: (top: 1.5cm, bottom: 1.0cm, left: 1.5cm, right: 1.5cm))
 #set text(font: body-font, size: 10pt)

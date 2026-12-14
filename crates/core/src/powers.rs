@@ -189,8 +189,24 @@ fn generate_problems(params: &WorksheetParams) -> Vec<Vec<u32>> {
     }
     crate::pad_with_duplicates(&mut picked, total, &mut rng);
     // The first problem is the worked example when the sheet solves one:
-    // lead with an ordinary power (`3⁴`), not `0⁵` or `7¹`.
-    if let Some(i) = picked.iter().position(|&(b, e)| b >= 2 && e >= 2) {
+    // lead with an ordinary power (`3⁴`), not `0⁵` or `7¹`. A short
+    // sheet may have drawn none; then one from the rest of the pool
+    // takes the place of a drawn problem whose loss still leaves the
+    // sheet its x⁰ and 1ʸ. Sheets that drew one are unchanged.
+    let ordinary = |&(b, e): &(u32, u32)| b >= 2 && e >= 2;
+    if !picked.iter().any(ordinary) {
+        let extra = pool.iter().find(|p| ordinary(p)).copied();
+        let keeps_rules = |i: usize| {
+            let others = || picked.iter().enumerate().filter(move |&(j, _)| j != i).map(|(_, p)| p);
+            (!picked.iter().any(is_zero_power) || others().any(is_zero_power))
+                && (!picked.iter().any(is_one_power) || others().any(is_one_power))
+        };
+        let slot = (0..picked.len()).find(|&i| keeps_rules(i));
+        if let (Some(extra), Some(slot)) = (extra, slot) {
+            picked[slot] = extra;
+        }
+    }
+    if let Some(i) = picked.iter().position(ordinary) {
         picked.swap(0, i);
     }
     picked
@@ -241,9 +257,13 @@ mod tests {
 
     #[test]
     fn worked_example_is_an_ordinary_power() {
-        for seed in 0..50 {
-            let p = &generate_problems(&params((0, 8), (0, 5), 14, seed))[0];
-            assert!(p[0] >= 2 && p[1] >= 2, "seed {seed}: {p:?}");
+        // Short sheets too. 3 is the fewest that leaves a slot once the
+        // x⁰ and 1ʸ rules have theirs.
+        for n in [3, 4, 14] {
+            for seed in 0..200 {
+                let p = &generate_problems(&params((0, 8), (0, 5), n, seed))[0];
+                assert!(p[0] >= 2 && p[1] >= 2, "{n} problems, seed {seed}: {p:?}");
+            }
         }
     }
 

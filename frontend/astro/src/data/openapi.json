@@ -1019,7 +1019,8 @@
             "schema": {
               "type": "integer",
               "format": "int32",
-              "minimum": 0
+              "maximum": 8,
+              "minimum": 2
             }
           },
           {

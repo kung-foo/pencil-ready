@@ -852,7 +852,9 @@ exponents (`0-8` × `0-5`, up to `8⁵ = 32768`).
    that is neither.
 4. Pad with duplicates if the pool is short.
 5. Move an ordinary power (base and exponent both ≥ 2) to the front,
-   so a worked first problem shows a real multiplication.
+   so a worked first problem shows a real multiplication. If none was
+   drawn (a very short sheet), one from the rest of the pool replaces
+   a drawn problem first, keeping the x⁰ and 1ʸ guarantees.
 
 The default sheet is 12 problems: 3 columns × 4 at level 1, 2 × 6 at
 level 2. A narrower range gets fewer — never more than a page holds,
@@ -916,8 +918,11 @@ shows the scaffold and place-value toggles.
    written with all places (`0101`).
 2. Shuffle; take `num_problems`; pad with duplicates if the pool is
    short (4 places have 15 numbers).
-3. Move a number with at least two 1s and a 0 to the front, so a
-   worked first problem shows a sum and a place that adds nothing.
+3. The first problem is a number with at least two 1s and a 0, chosen
+   from the whole pool before it's cut to size, so a worked first
+   problem shows a sum and a place that adds nothing. 2 places have no
+   such number (01, 10, 11); then the first problem is whatever was
+   drawn.
 
 Default sheet: a page at the default columns, at most 12 — 8 at 4
 places (2 × 4; 6 with place values), 4 at 8 places (2 × 2).
