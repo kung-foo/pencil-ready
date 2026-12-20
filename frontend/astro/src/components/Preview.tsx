@@ -93,6 +93,7 @@ function Body({
                 alt={alt}
                 onLoad={state.onLoad}
                 onError={state.onError}
+                priority
             />
             {/* While it loads, the previous image covers it, faded. */}
             {stale && (
@@ -116,11 +117,14 @@ function Sheet({
     alt,
     onLoad,
     onError,
+    priority,
 }: {
     images: PreviewImages;
     alt: string;
     onLoad?: () => void;
     onError?: () => void;
+    /** The page's main image: fetch it ahead of other images. */
+    priority?: boolean;
 }) {
     return (
         <picture>
@@ -130,6 +134,9 @@ function Sheet({
                 alt={alt}
                 onLoad={onLoad}
                 onError={onError}
+                // Lowercase: React 18 doesn't know `fetchPriority` yet and
+                // passes unknown lowercase attributes straight through.
+                {...(priority ? { fetchpriority: "high" } : {})}
                 className="relative w-full h-full object-contain text-transparent"
             />
         </picture>

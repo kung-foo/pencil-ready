@@ -543,6 +543,11 @@ export function worksheetImageUrl(
     return `/images/worksheets/${cfg.kind}.${ext}${s ? `?${s}` : ""}`;
 }
 
+/** Seed of the page's example sheet: the portrait image each worksheet
+ * page lists in its structured data, and the front sheet of its
+ * link-preview card (scripts/og-images.ts). Changing it changes both. */
+export const EXAMPLE_SEED = 42;
+
 /** Query parameters the server expects for `cfg` (see `worksheetUrl`). */
 function apiSearchParams(
     cfg: WorksheetConfig,

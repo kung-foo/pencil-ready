@@ -77,7 +77,8 @@ HTML + a single React island per worksheet page.
   can index, both from `/images/worksheets/…`. The current `<img>` is in
   the DOM from the first render, never gated on loading: Google renders
   the JavaScript but doesn't download images. While it loads, the
-  previous image lies over it, faded. Download is a plain link to
+  previous image lies over it, faded. The `<img>` carries
+  `fetchpriority="high"`: it's the page's largest content. Download is a plain link to
   `/api/worksheets/…` in the chosen format (PDF by default) and Print
   opens the PDF; both fetch only on click. The answer key is PDF-only
   and never in the preview.
@@ -599,10 +600,15 @@ show different numbers, so the card reads as one of many sheets).
 Each sheet renders with `solve_first`, so the first problem shows a
 worked answer, and the "Pencil Ready" wordmark (`lib/brand.typ`,
 shared with the site-wide card) sits on a tab in the top-right. The
-same URL is the `image` of the page's `LearningResource`, which is
-also the page's `mainEntityOfPage`; that's Google's "preferred image"
-hint for search thumbnails. Homepage, About and 404 keep the
-site-wide `og-image-1200x630.png`.
+same URL is the first `image` of the page's `LearningResource`, which
+is also the page's `mainEntityOfPage`; that's Google's "preferred
+image" hint for search thumbnails. The second `image` is the portrait
+example sheet: `/images/worksheets/<kind>.png` with the first-visit
+settings and `EXAMPLE_SEED` (42, also the card's front sheet), a URL
+written at build time and rendered by the server when fetched. It gives
+Google one stable portrait URL per page, since the live preview's seed
+is random per visit. Homepage, About and 404 keep the site-wide
+`og-image-1200x630.png`.
 
 `make og-images` (optionally `KINDS="multiply mean"`) regenerates
 them: `frontend/astro/scripts/og-images.ts` starts an API-only

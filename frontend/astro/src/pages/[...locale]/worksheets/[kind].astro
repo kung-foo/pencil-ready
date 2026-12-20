@@ -3,7 +3,15 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import Layout from "@/layouts/Layout.astro";
 import Stippled from "@/components/Stippled.astro";
-import { WORKSHEET_KINDS, type WorksheetKind } from "@/lib/api";
+import {
+    EXAMPLE_SEED,
+    WORKSHEET_KINDS,
+    applyFirstVisitDefaults,
+    parseConfig,
+    worksheetImageUrl,
+    type WorksheetKind,
+} from "@/lib/api";
+import { DEFAULT_PAPER } from "@/lib/paper";
 import { getWorksheetInfo } from "@/lib/worksheet-content";
 import { markdownPath } from "@/lib/worksheet-markdown";
 import { linkWorksheetList } from "@/lib/worksheet-links";
@@ -52,6 +60,24 @@ if (!existsSync(path.join(process.cwd(), "public", ogImagePath))) {
 }
 const ogImage = absoluteUrl(ogImagePath);
 
+// The example sheet as a portrait image: the first-visit settings at a
+// fixed seed, rendered by the server's /images alias when fetched. The
+// live preview uses a random seed per visit, so this gives Google one
+// stable portrait URL per page next to the landscape card.
+const noParams = new URLSearchParams();
+const exampleImage = absoluteUrl(
+    worksheetImageUrl(
+        {
+            ...applyFirstVisitDefaults(parseConfig(kind, noParams), noParams),
+            seed: EXAMPLE_SEED,
+        },
+        undefined,
+        locale,
+        DEFAULT_PAPER,
+        "png",
+    ),
+);
+
 const jsonLd = [
     {
         "@type": "LearningResource",
@@ -62,10 +88,11 @@ const jsonLd = [
         description: toPlainText(info.summary),
         url,
         // The worksheet is what this page is about: with `image` on the
-        // page's main entity, Google takes the card as a preferred image
-        // for search thumbnails, alongside og:image.
+        // page's main entity, Google takes these as preferred images for
+        // search thumbnails, alongside og:image. Both shapes, as Google
+        // suggests: the landscape card and the portrait example sheet.
         mainEntityOfPage: url,
-        image: ogImage,
+        image: [ogImage, exampleImage],
         learningResourceType: "Worksheet",
         educationalUse: "practice",
         inLanguage: localeDef(locale).bcp47,
