@@ -2,11 +2,13 @@
 // Two sizes — OG meta uses the 1200×630; README banners and other
 // narrow contexts use the 600×315. Both render from the same source.
 //
-//   typst compile assets/og-image.typ frontend/astro/public/og-image-1200x630.png --ppi 72
-//   typst compile assets/og-image.typ frontend/astro/public/og-image-600x315.png  --ppi 36
+//   typst compile --root . --font-path fonts assets/og-image.typ frontend/astro/public/og-image-1200x630.png --ppi 72
+//   typst compile --root . --font-path fonts assets/og-image.typ frontend/astro/public/og-image-600x315.png  --ppi 36
 //
 // Page dimensions below stay at 1200pt × 630pt — `--ppi` scales the
 // rasterized output.
+
+#import "/lib/brand.typ": wordmark
 
 #set page(
   width: 1200pt,
@@ -39,46 +41,11 @@
   }
 })
 
-// Pencil underline — mirrors lib/header.typ brand spec (288:12 viewBox).
-// Stretches horizontally; vertical bars keep fixed widths proportionally.
-#let pencil-underline(width: 600pt, height: 24pt) = {
-  let scale = width / 288pt
-  box(width: width, height: height, {
-    place(top + left, rect(width: 12pt * scale, height: height, fill: rgb("#E88E8A"), stroke: none))
-    place(top + left, dx: 12pt * scale, rect(width: 6pt * scale, height: height, fill: rgb("#3E8948"), stroke: none))
-    place(top + left, dx: 18pt * scale, rect(width: 6pt * scale, height: height, fill: rgb("#FDB600"), stroke: none))
-    place(top + left, dx: 24pt * scale, rect(width: 6pt * scale, height: height, fill: rgb("#3E8948"), stroke: none))
-    place(top + left, dx: 30pt * scale, rect(width: 252pt * scale, height: height, fill: rgb("#FDB600"), stroke: none))
-    place(top + left, dx: 282pt * scale, rect(width: 6pt * scale, height: height, fill: rgb("#1A1A1A"), stroke: none))
-  })
-}
-
 // Left-aligned hero. Placed with a generous left margin and vertically
 // centered; the right side of the canvas is reserved for the worksheet
 // mockup below.
 #place(left + horizon, dx: 72pt, block(width: 720pt, {
-  // Hero: wordmark with the pencil bar layered BEHIND the text, stretched
-  // to the exact width of "Pencil Ready". `measure` gives us the rendered
-  // width so the bar always matches the text no matter the font metrics.
-  context {
-    let title = text(
-      font: "Crimson Text",
-      weight: "semibold",
-      size: 130pt,
-      fill: rgb("#1e293b"),
-    )[Pencil Ready]
-    let m = measure(title)
-    block(width: m.width, height: m.height, {
-      // Draw pencil first → lower in paint order → behind the glyphs.
-      // Pencil top at the bottom of the measure box so descenders
-      // ("y" in Ready) cross the top of the bar.
-      place(top + left, dy: m.height, pencil-underline(
-        width: m.width,
-        height: 20pt,
-      ))
-      place(top + left, title)
-    })
-  }
+  wordmark(size: 130pt, bar: 20pt)
   v(48pt)
   text(
     font: "Roboto Slab",

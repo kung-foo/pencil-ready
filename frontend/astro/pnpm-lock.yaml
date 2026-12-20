@@ -54,6 +54,9 @@ importers:
       '@types/react-dom':
         specifier: ^18.3.7
         version: 18.3.7(@types/react@18.3.31)
+      jiti:
+        specifier: 2.7.0
+        version: 2.7.0
       prettier:
         specifier: ^3.9.10
         version: 3.9.10

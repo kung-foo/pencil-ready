@@ -10,7 +10,7 @@
 // browser URL, and `worksheetUrl()` expands it back to the raw params
 // the server expects.
 
-import { CUSTOM_LEVEL, levelParams } from "./levels";
+import { CUSTOM_LEVEL, defaultLevel, levelParams } from "./levels";
 import { localeDef, localizePath, type Locale } from "@/i18n/locales";
 import { DEFAULT_PAPER, type Paper } from "./paper";
 
@@ -439,6 +439,36 @@ function asEnum<T extends readonly string[]>(
     return value && (allowed as readonly string[]).includes(value)
         ? (value as T[number])
         : undefined;
+}
+
+/**
+ * Per-kind first-visit defaults, applied only when none of a kind's
+ * worksheet-shaping keys are present in the URL. Lets the configurator
+ * land on a working preview without baking implicit defaults into
+ * `parseConfig` (which stays a pure URL → cfg parser). After the user
+ * makes any change, the URL carries explicit values and the strict
+ * "absence == off" rule takes over.
+ */
+export function applyFirstVisitDefaults(
+    cfg: WorksheetConfig,
+    search: URLSearchParams,
+): WorksheetConfig {
+    if (cfg.kind === "algebra-square-root") {
+        const noToggleInUrl = !search.has("squares") && !search.has("roots");
+        if (noToggleInUrl) {
+            return { ...cfg, squares: true, roots: true };
+        }
+    }
+    // Kinds that use the level system (any kind in levels.json): seed
+    // with the first level when none is in the URL, so the API URL
+    // expands to a concrete preset rather than relying on server
+    // fallback defaults.
+    const level = defaultLevel(cfg.kind);
+    if (level && !search.has("level")) {
+        // Only level kinds have levels, so `level` is a valid key here.
+        return { ...cfg, level } as WorksheetConfig;
+    }
+    return cfg;
 }
 
 /** The division layout a config renders with: the user's pick, else the

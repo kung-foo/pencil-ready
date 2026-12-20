@@ -5,13 +5,13 @@ import { Preview } from "@/components/Preview";
 import { PrintButton } from "@/components/PrintButton";
 import { WorksheetConfigPanel } from "@/components/WorksheetConfig";
 import {
+    applyFirstVisitDefaults,
     configToSearchParams,
     parseConfig,
     worksheetUrl,
     type WorksheetConfig,
     type WorksheetKind,
 } from "@/lib/api";
-import { defaultLevel } from "@/lib/levels";
 import { useNames } from "@/lib/useNames";
 import { usePaper } from "@/lib/usePaper";
 import { useWorksheet } from "@/lib/useWorksheet";
@@ -36,36 +36,6 @@ import { localizePath, type Locale } from "@/i18n/locales";
  * bundle carries no dictionary at all and every path the island writes
  * (history, navigation, QR share URL) stays inside the page's locale.
  */
-/**
- * Per-kind first-visit defaults, applied only when none of a kind's
- * worksheet-shaping keys are present in the URL. Lets the configurator
- * land on a working preview without baking implicit defaults into
- * `parseConfig` (which stays a pure URL → cfg parser). After the user
- * makes any change, the URL carries explicit values and the strict
- * "absence == off" rule takes over.
- */
-function applyFirstVisitDefaults(
-    cfg: WorksheetConfig,
-    search: URLSearchParams,
-): WorksheetConfig {
-    if (cfg.kind === "algebra-square-root") {
-        const noToggleInUrl = !search.has("squares") && !search.has("roots");
-        if (noToggleInUrl) {
-            return { ...cfg, squares: true, roots: true };
-        }
-    }
-    // Kinds that use the level system (any kind in levels.json): seed
-    // with the first level when none is in the URL, so the API URL
-    // expands to a concrete preset rather than relying on server
-    // fallback defaults.
-    const level = defaultLevel(cfg.kind);
-    if (level && !search.has("level")) {
-        // Only level kinds have levels, so `level` is a valid key here.
-        return { ...cfg, level } as WorksheetConfig;
-    }
-    return cfg;
-}
-
 export function WorksheetIsland({
     kind,
     locale,
