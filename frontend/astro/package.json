@@ -30,6 +30,7 @@
   "devDependencies": {
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
+    "jiti": "2.7.0",
     "prettier": "^3.9.10",
     "prettier-plugin-astro": "^0.14.1",
     "svgo": "^4.1.0",

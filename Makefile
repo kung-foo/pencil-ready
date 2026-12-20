@@ -1,4 +1,4 @@
-.PHONY: build release clean clean-output test run stories-gen stories-diff stories-check stories-lint stories-approve frontend-build server-release serve deps-refresh thumbs thumb-pngs site-size indexnow
+.PHONY: build release clean clean-output test run stories-gen stories-diff stories-check stories-lint stories-approve frontend-build server-release serve deps-refresh thumbs thumb-pngs og-images site-size indexnow
 
 build:
 	cargo build
@@ -73,6 +73,16 @@ thumb-pngs: $(THUMB_PNGS)
 $(THUMB_PNG_DIR)/%.png: $(THUMB_DIR)/%.svg
 	@mkdir -p $(THUMB_PNG_DIR)
 	rsvg-convert -w 400 $< -o $@
+
+# --- Link-preview (og:image) cards ---
+# Render frontend/astro/public/og/<locale>/<kind>.png for every worksheet
+# kind: three seeded renders from a throwaway API-only release server,
+# fanned into a 1200×630 card by frontend/astro/scripts/og-card.typ
+# (rendered at 4×, downscaled and quantized; needs typst, ImageMagick's
+# `magick` and `pngquant`). Commit the PNGs. Rerun after a kind's layout or defaults change, and
+# for every new kind. KINDS="multiply mean" limits the run.
+og-images: server-release
+	cd frontend/astro && JITI_ALIAS='{"@":"$(CURDIR)/frontend/astro/src"}' pnpm exec jiti scripts/og-images.ts $(KINDS)
 
 # --- Frontend + prod-shaped local run ---
 

@@ -573,6 +573,38 @@ edit a shared component (e.g. the layout primitive) and the thumb
 needs re-rendering, `touch` the thumb sources or run
 `make thumb-pngs --always-make`.
 
+## Link-preview cards
+
+Every worksheet page has its own `og:image`: a 1200×630 card at
+`frontend/astro/public/og/<locale>/<kind>.png` showing three renders
+of the kind fanned out and cropped at the bottom edge (front sheet's
+header and first rows legible at link-preview size; the back sheets
+show different numbers, so the card reads as one of many sheets).
+Each sheet renders with `solve_first`, so the first problem shows a
+worked answer, and the "Pencil Ready" wordmark (`lib/brand.typ`,
+shared with the site-wide card) sits on a tab in the top-right. The
+same URL is the `image` of the page's `LearningResource`, which is
+also the page's `mainEntityOfPage`; that's Google's "preferred image"
+hint for search thumbnails. Homepage, About and 404 keep the
+site-wide `og-image-1200x630.png`.
+
+`make og-images` (optionally `KINDS="multiply mean"`) regenerates
+them: `frontend/astro/scripts/og-images.ts` starts an API-only
+release server, fetches three seeded SVG renders per kind and locale
+with the configurator's first-visit settings (the same
+`parseConfig` / `applyFirstVisitDefaults` / `worksheetUrl` the island
+uses), and composes them with `scripts/og-card.typ`, rendered at 4×
+and downscaled with ImageMagick (typst's direct rasterizer gives the
+same letter visibly different weights at card size), then quantized
+with `pngquant` to keep the committed PNGs small. Seeds are fixed
+so a card's URL and pixels only change when the worksheet does.
+The PNGs are committed; rerun after changing a kind's layout or
+first-visit defaults. The worksheet page fails the build when its
+card is missing, so a new kind or locale can't ship without one.
+
+The card is landscape because link previews are; it is not the image
+for Google Images, which needs a portrait sheet in the page itself.
+
 ## Concept levels
 
 Some worksheet kinds expose their configuration through a small set
