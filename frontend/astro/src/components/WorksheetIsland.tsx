@@ -8,13 +8,14 @@ import {
     applyFirstVisitDefaults,
     configToSearchParams,
     parseConfig,
+    worksheetImageUrl,
     worksheetUrl,
     type WorksheetConfig,
     type WorksheetKind,
 } from "@/lib/api";
 import { useNames } from "@/lib/useNames";
 import { usePaper } from "@/lib/usePaper";
-import { useWorksheet } from "@/lib/useWorksheet";
+import { useWorksheetImage } from "@/lib/useWorksheetImage";
 import type { IslandStrings, LevelStrings } from "@/i18n";
 import { localizePath, type Locale } from "@/i18n/locales";
 
@@ -41,11 +42,14 @@ export function WorksheetIsland({
     locale,
     ui,
     levelStrings,
+    imageAlt,
 }: {
     kind: WorksheetKind;
     locale: Locale;
     ui: IslandStrings;
     levelStrings: LevelStrings;
+    /** Alt text for the preview image, e.g. "Addition worksheet". */
+    imageAlt: string;
 }) {
     const pagePath = (k: WorksheetKind, qs: string) =>
         `${localizePath(`/worksheets/${k}/`, locale)}${qs ? `?${qs}` : ""}`;
@@ -90,23 +94,27 @@ export function WorksheetIsland({
     }, []);
     const [names, patchNames] = useNames();
     const paper = usePaper();
-    const url = useMemo(
+    // The preview is always the first page as an image (`/images/...`
+    // alias of the API). Download and Print are plain URLs the browser
+    // fetches on click: the configured format, and always a PDF for
+    // printing (a PNG printed from the hidden iframe comes out blank).
+    const images = useMemo(
+        () => ({
+            svg: worksheetImageUrl(cfg, names, locale, paper, "svg"),
+            png: worksheetImageUrl(cfg, names, locale, paper, "png"),
+        }),
+        [cfg, names, locale, paper],
+    );
+    const preview = useWorksheetImage(images, ui);
+    const downloadUrl = useMemo(
         () => worksheetUrl(cfg, names, locale, paper),
         [cfg, names, locale, paper],
     );
-    const state = useWorksheet(url, ui);
-    // Print always goes through a PDF: printing a PNG blob from the hidden
-    // iframe comes out blank. When the configured format is already PDF,
-    // reuse the preview's bytes instead of fetching them twice.
     const pdfUrl = useMemo(
-        () =>
-            cfg.format === "pdf"
-                ? null
-                : worksheetUrl({ ...cfg, format: "pdf" }, names, locale, paper),
+        () => worksheetUrl({ ...cfg, format: "pdf" }, names, locale, paper),
         [cfg, names, locale, paper],
     );
-    const pdfState = useWorksheet(pdfUrl, ui);
-    const printState = pdfUrl === null ? state : pdfState;
+    const failed = preview.error !== undefined;
 
     const onChange = (next: WorksheetConfig) => {
         if (next.kind !== kind) {
@@ -140,20 +148,23 @@ export function WorksheetIsland({
                     locale={locale}
                 />
                 <DownloadButton
-                    state={state}
+                    href={downloadUrl}
+                    disabled={failed}
                     kind={kind}
+                    format={cfg.format}
                     locale={locale}
                     ui={ui}
                 />
                 <PrintButton
-                    state={printState}
+                    pdfUrl={pdfUrl}
+                    disabled={failed}
                     kind={kind}
                     locale={locale}
                     ui={ui}
                 />
             </div>
             <div className="aspect-[210/297] md:aspect-auto md:min-h-[80vh]">
-                <Preview cfg={cfg} state={state} ui={ui} paper={paper} />
+                <Preview state={preview} ui={ui} paper={paper} alt={imageAlt} />
             </div>
         </div>
     );

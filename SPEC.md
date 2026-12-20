@@ -41,6 +41,12 @@ Cargo workspace at the repo root with four crates under `crates/`:
   query params are typed per kind (utoipa `IntoParams`); response
   body is raw PDF/PNG/SVG bytes with `Content-Type` and
   `Content-Disposition: inline; filename=pencil-ready-<slug>.<ext>`.
+- `GET /images/worksheets/{kind}.{png,svg}?…` — the same API at an
+  image URL, for `<img src>`. The extension sets the format; the
+  request is rewritten to `/api/worksheets/{kind}?…&format=…` and sent
+  through the API router, so params, validation and errors match.
+  `Cache-Control: public, max-age=86400` when the query carries a
+  `seed` (deterministic), `no-store` without one and on errors.
 - `GET /openapi.json` — OpenAPI spec generated from the typed params.
 - `GET /docs` — embedded Swagger UI.
 - `--framework`-less static serving: when
@@ -65,6 +71,16 @@ HTML + a single React island per worksheet page.
   InputGroup). Type-change navigations go through Astro's
   `ClientRouter` so there's a smooth View-Transitions swap, not a
   full reload.
+- The preview is always the first page as an image, whatever the
+  download format: a `<picture>` whose SVG `<source>` browsers show
+  and whose PNG `<img src>` (alt "{title} worksheet") is what Google
+  can index, both from `/images/worksheets/…`. The current `<img>` is in
+  the DOM from the first render, never gated on loading: Google renders
+  the JavaScript but doesn't download images. While it loads, the
+  previous image lies over it, faded. Download is a plain link to
+  `/api/worksheets/…` in the chosen format (PDF by default) and Print
+  opens the PDF; both fetch only on click. The answer key is PDF-only
+  and never in the preview.
 - Prefetching: `prefetch: { prefetchAll: true, defaultStrategy: "hover" }`.
 - Sitemap + robots.txt generated at build time via `@astrojs/sitemap`.
 - Header navigation is three buttons. **Worksheets** (search) lists every

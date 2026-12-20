@@ -1,7 +1,6 @@
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { WorksheetKind } from "@/lib/api";
-import type { WorksheetState } from "@/lib/useWorksheet";
 import type { IslandStrings } from "@/i18n";
 import type { Locale } from "@/i18n/locales";
 
@@ -20,30 +19,32 @@ function isIOS() {
 }
 
 /**
- * Print the currently-loaded worksheet bytes (not the whole web page). On
- * desktop browsers a hidden iframe pointed at the blob URL handles it
- * cleanly — the print dialog uses the PDF's native A4 page size. On iOS
- * we instead pop the blob into a new tab; iOS's PDF viewer + share sheet
- * is the user's only practical path to AirPrint.
+ * Print the worksheet PDF (not the whole web page), fetched on click. On
+ * desktop browsers a hidden iframe pointed at the PDF URL handles it
+ * cleanly — the print dialog uses the PDF's native page size. On iOS we
+ * instead open the PDF in a new tab, straight from the click so no popup
+ * blocker steps in; iOS's PDF viewer + share sheet is the user's only
+ * practical path to AirPrint. Disabled while the preview shows an error,
+ * since the same config would fail here too.
  */
 export function PrintButton({
-    state,
+    pdfUrl,
+    disabled,
     kind,
     locale,
     ui,
 }: {
-    state: WorksheetState;
+    pdfUrl: string;
+    disabled: boolean;
     kind: WorksheetKind;
     locale: Locale;
     ui: IslandStrings;
 }) {
-    const ready = state.status === "ready";
-
     const onPrint = () => {
-        if (!ready) return;
+        if (disabled) return;
         window.umami?.track("print", { kind, locale });
         if (isIOS()) {
-            window.open(state.blobUrl, "_blank");
+            window.open(pdfUrl, "_blank");
             return;
         }
         const iframe = document.createElement("iframe");
@@ -55,7 +56,7 @@ export function PrintButton({
             height: "0",
             border: "0",
         });
-        iframe.src = state.blobUrl;
+        iframe.src = pdfUrl;
         iframe.onload = () => {
             requestAnimationFrame(() => {
                 try {
@@ -78,7 +79,7 @@ export function PrintButton({
             variant="outline"
             className="w-full"
             onClick={onPrint}
-            disabled={!ready}
+            disabled={disabled}
         >
             <Printer className="size-4" /> {ui.print}
         </Button>

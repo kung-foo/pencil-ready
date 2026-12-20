@@ -1,6 +1,7 @@
 //! HTTP server for worksheet generation.
 //!
 //! GET /api/worksheets/{type}?format=pdf&seed=42&...
+//! GET /images/worksheets/{type}.{png,svg}?seed=42&... (same API, image path)
 //!
 //! Each endpoint uses two typed query extractors — `SharedParams` for the
 //! cross-cutting knobs (format, seed, paper, etc.) and an endpoint-specific
@@ -18,7 +19,7 @@ use std::time::{Duration, Instant};
 use anyhow::{Result, anyhow};
 use axum::{
     body::{Body, Bytes},
-    extract::{Query, Request, State},
+    extract::{Path, Query, Request, State},
     http::{HeaderMap, HeaderValue, Method, StatusCode, header},
     middleware::{self, Next},
     response::{IntoResponse, Response},
@@ -33,6 +34,7 @@ use pencil_ready_core::{
     binary_to_decimal_default_cols, binary_to_decimal_default_problems,
 };
 use serde::Deserialize;
+use tower::ServiceExt;
 use tower_http::compression::CompressionLayer;
 use tower_http::cors::{Any, CorsLayer};
 use tower_http::services::ServeDir;
@@ -2544,6 +2546,91 @@ struct ApiDoc;
 /// Every worksheet endpoint, registered with its OpenAPI path. Shared by
 /// `main` and the `openapi_snapshot` test, which writes the spec the
 /// Astro build reads (`frontend/astro/src/data/openapi.json`).
+// ---------------------------------------------------------------------------
+// Worksheet images
+// ---------------------------------------------------------------------------
+
+/// Map `/images/worksheets/{kind}.{png,svg}?{query}` to the API request it
+/// stands for: `/api/worksheets/{kind}?{query}&format={ext}`. Any `format`
+/// in the query is dropped (the extension decides it; a second `format`
+/// would also fail the typed extractor). `None` for anything that isn't a
+/// worksheet image path, which the caller answers with a 404.
+fn worksheet_image_target(file: &str, query: Option<&str>) -> Option<String> {
+    let (kind, ext) = file.rsplit_once('.')?;
+    if !matches!(ext, "png" | "svg") {
+        return None;
+    }
+    if kind.is_empty()
+        || !kind
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+    {
+        return None;
+    }
+    let mut pairs: Vec<&str> = query
+        .unwrap_or("")
+        .split('&')
+        .filter(|kv| !kv.is_empty() && *kv != "format" && !kv.starts_with("format="))
+        .collect();
+    let format = format!("format={ext}");
+    pairs.push(&format);
+    Some(format!("/api/worksheets/{kind}?{}", pairs.join("&")))
+}
+
+/// Whether `query` pins the worksheet with a non-empty `seed`. Without
+/// one the server draws a fresh worksheet per request, so the same URL
+/// must not be cached.
+fn query_has_seed(query: Option<&str>) -> bool {
+    query.unwrap_or("").split('&').any(|kv| {
+        kv.strip_prefix("seed=")
+            .is_some_and(|v| !v.is_empty())
+    })
+}
+
+/// GET /images/worksheets/{kind}.{png,svg}?… — the worksheet API under an
+/// image URL, for `<img src>`: the page's preview, and the image Google
+/// indexes for each worksheet page. Same query parameters, handlers,
+/// validation and error bodies as `/api/worksheets/{kind}`; the request
+/// is rewritten and sent through the API router, so nothing here can
+/// drift from the API.
+///
+/// Caching is set here because the path ends in an image extension, and
+/// the path-based `cache_control` middleware would otherwise give it a
+/// static asset's month. A seeded request is deterministic, so a day is
+/// safe and still picks up layout changes after a deploy. An unseeded one
+/// draws new problems each time, and errors must not stick: `no-store`.
+async fn handle_worksheet_image(
+    api: axum::Router,
+    Path(file): Path<String>,
+    req: Request,
+) -> Response {
+    let no_store = [(header::CACHE_CONTROL, "no-store")];
+    let query = req.uri().query().map(str::to_owned);
+    let Some(target) = worksheet_image_target(&file, query.as_deref()) else {
+        return (StatusCode::NOT_FOUND, no_store, "not found\n").into_response();
+    };
+    let (mut parts, body) = req.into_parts();
+    parts.uri = match target.parse() {
+        Ok(uri) => uri,
+        Err(_) => {
+            return (StatusCode::BAD_REQUEST, no_store, "invalid query\n").into_response();
+        }
+    };
+    let mut response = match api.oneshot(Request::from_parts(parts, body)).await {
+        Ok(r) => r,
+        Err(never) => match never {},
+    };
+    let policy = if response.status().is_success() && query_has_seed(query.as_deref()) {
+        "public, max-age=86400"
+    } else {
+        "no-store"
+    };
+    response
+        .headers_mut()
+        .insert(header::CACHE_CONTROL, HeaderValue::from_static(policy));
+    response
+}
+
 fn api_routes() -> OpenApiRouter<Arc<AppState>> {
     OpenApiRouter::with_openapi(ApiDoc::openapi())
         .routes(routes!(handle_add))
@@ -2682,6 +2769,9 @@ async fn main() {
 
     // SwaggerUi::url("/openapi.json", api) both serves the spec at that
     // path and points the UI at it — no separate route needed.
+    // The API router again, as a stateless service the image alias can
+    // send its rewritten request through.
+    let image_api: axum::Router = api_router.clone().with_state(state.clone());
     let mut app = axum::Router::new()
         .merge(SwaggerUi::new("/docs").url("/openapi.json", api))
         .merge(api_router)
@@ -2693,7 +2783,13 @@ async fn main() {
             "/umami/api/send",
             axum::routing::post(handle_umami_send),
         )
-        .with_state(state.clone());
+        .with_state(state.clone())
+        .route(
+            "/images/worksheets/{file}",
+            axum::routing::get(move |path: Path<String>, req: Request| {
+                handle_worksheet_image(image_api.clone(), path, req)
+            }),
+        );
 
     // One frontend per process. Astro's static build emits a real file
     // per route (`/worksheets/add/index.html`, etc.), so ServeDir
@@ -2824,8 +2920,102 @@ fn init_tracing() {
 mod tests {
     use super::{
         IpRange, Method, inject_payload_ip, is_excluded, locale_root_redirect_target,
-        www_redirect_target,
+        query_has_seed, worksheet_image_target, www_redirect_target,
     };
+
+    #[test]
+    fn worksheet_image_target_maps_to_the_api() {
+        assert_eq!(
+            worksheet_image_target("add.svg", Some("seed=42&digits=2,2")).as_deref(),
+            Some("/api/worksheets/add?seed=42&digits=2,2&format=svg")
+        );
+        assert_eq!(
+            worksheet_image_target("long-divide.png", None).as_deref(),
+            Some("/api/worksheets/long-divide?format=png")
+        );
+        // The extension decides the format; a query `format` is dropped.
+        assert_eq!(
+            worksheet_image_target("mean.png", Some("format=pdf&seed=1&format")).as_deref(),
+            Some("/api/worksheets/mean?seed=1&format=png")
+        );
+        // Keys that merely start with "format" survive.
+        assert_eq!(
+            worksheet_image_target("add.svg", Some("formatting=1")).as_deref(),
+            Some("/api/worksheets/add?formatting=1&format=svg")
+        );
+        for bad in ["add.pdf", "add", ".svg", "Add.svg", "a/b.svg", "add..svg", "add.svg.svg"] {
+            assert_eq!(worksheet_image_target(bad, None), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn query_has_seed_needs_a_value() {
+        assert!(query_has_seed(Some("seed=42")));
+        assert!(query_has_seed(Some("digits=2,2&seed=0")));
+        assert!(!query_has_seed(Some("seed=")));
+        assert!(!query_has_seed(Some("seeds=4")));
+        assert!(!query_has_seed(None));
+    }
+
+    /// The image alias answers exactly what the API does, with its own
+    /// caching: a day when seeded, `no-store` otherwise and on errors.
+    #[tokio::test]
+    async fn worksheet_image_alias_matches_the_api() {
+        use super::*;
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let state = Arc::new(AppState {
+            fonts: Fonts::load(&root).expect("fonts"),
+            root,
+            region: None,
+            force_debug: false,
+            umami_client: reqwest::Client::new(),
+            umami_script: Arc::new(tokio::sync::Mutex::new(None)),
+            umami_exclude: Vec::new(),
+        });
+        let (api, _) = api_routes().with_state(state.clone()).split_for_parts();
+        let api: axum::Router = api.with_state(state);
+
+        async fn get(app: &axum::Router, uri: &str) -> Response {
+            let req = Request::builder().uri(uri).body(Body::empty()).unwrap();
+            app.clone().oneshot(req).await.unwrap()
+        }
+        async fn image(api: &axum::Router, file: &str, query: &str) -> Response {
+            let uri = format!("/images/worksheets/{file}?{query}");
+            let req = Request::builder().uri(uri).body(Body::empty()).unwrap();
+            handle_worksheet_image(api.clone(), Path(file.to_string()), req).await
+        }
+        async fn body(r: Response) -> Bytes {
+            axum::body::to_bytes(r.into_body(), usize::MAX).await.unwrap()
+        }
+        let cache = |r: &Response| {
+            r.headers()
+                .get(header::CACHE_CONTROL)
+                .map(|v| v.to_str().unwrap().to_string())
+        };
+
+        for (file, api_uri) in [
+            ("add.svg", "/api/worksheets/add?seed=42&format=svg"),
+            ("mean.png", "/api/worksheets/mean?seed=42&format=png"),
+        ] {
+            let via_image = image(&api, file, "seed=42").await;
+            assert_eq!(via_image.status(), StatusCode::OK, "{file}");
+            assert_eq!(cache(&via_image).as_deref(), Some("public, max-age=86400"));
+            let direct = get(&api, api_uri).await;
+            assert_eq!(body(via_image).await, body(direct).await, "{file}");
+        }
+
+        let unseeded = image(&api, "add.svg", "").await;
+        assert_eq!(unseeded.status(), StatusCode::OK);
+        assert_eq!(cache(&unseeded).as_deref(), Some("no-store"));
+
+        let rejected = image(&api, "subtract.svg", "digits=1,1&borrow=force&seed=1").await;
+        assert_eq!(rejected.status(), StatusCode::BAD_REQUEST);
+        assert_eq!(cache(&rejected).as_deref(), Some("no-store"));
+
+        let not_found = image(&api, "Add.svg", "seed=1").await;
+        assert_eq!(not_found.status(), StatusCode::NOT_FOUND);
+        assert_eq!(cache(&not_found).as_deref(), Some("no-store"));
+    }
 
     mod paper_fit {
         use super::super::*;
