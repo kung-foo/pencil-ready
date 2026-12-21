@@ -9,20 +9,27 @@
 // `<enclosure>` and as `<media:content>`, since Pinterest doesn't say
 // which it reads.
 //
-// GUIDs and dates never change for an existing kind: the feed can't
-// update a pin, and a new date or GUID could make Pinterest pin it
-// again. `published` in the kind's content file is that date, set once
+// GUIDs and dates never change for an existing kind (outside a
+// deliberate `EDITION` bump): the feed can't update a pin, and a new
+// date or GUID could make Pinterest pin it again. `published` in the kind's content file is that date, set once
 // when the kind enters the feed; the build fails without it.
 import { statSync } from "node:fs";
 import path from "node:path";
 import type { APIRoute } from "astro";
-import { t } from "@/i18n";
+import { fmt, t } from "@/i18n";
 import { absoluteUrl, localeDef, localizePath } from "@/i18n/locales";
 import { toPlainText } from "@/lib/math-text";
 import { getWorksheetInfo } from "@/lib/worksheet-content";
 import { WORKSHEET_SECTIONS } from "@/lib/worksheet-info";
 
 const LOCALE = "en";
+
+// Part of every GUID. Bump it only to have Pinterest pin every item again
+// as new, after deleting the old pins: the feed can't update a pin, and
+// any other GUID change would leave the old pin and add a duplicate.
+// Edition 2 (2026-12-21): centred pin titles and new pin text, while the
+// board was still secret; edition 1's pins were deleted.
+const EDITION = 2;
 
 const esc = (s: string) =>
     s
@@ -71,13 +78,14 @@ export const GET: APIRoute = async () => {
                 path.join(process.cwd(), "public", pinPath),
             ).size;
             const pin = absoluteUrl(pinPath);
-            const title = info[kind].title;
+            const title = fmt(ui.meta.pinTitle, { title: info[kind].title });
+            const description = `${toPlainText(info[kind].summary)} ${ui.meta.pinDescription}`;
             return [
                 "    <item>",
                 `      <title>${esc(title)}</title>`,
                 `      <link>${esc(link)}</link>`,
-                `      <description>${esc(toPlainText(info[kind].summary))}</description>`,
-                `      <guid isPermaLink="false">pencilready:${LOCALE}:${kind}</guid>`,
+                `      <description>${esc(description)}</description>`,
+                `      <guid isPermaLink="false">pencilready:${LOCALE}:${kind}:${EDITION}</guid>`,
                 `      <pubDate>${published.toUTCString()}</pubDate>`,
                 `      <enclosure url="${esc(pin)}" length="${bytes}" type="image/png"/>`,
                 `      <media:content url="${esc(pin)}" medium="image" type="image/png" width="1000" height="1500">`,

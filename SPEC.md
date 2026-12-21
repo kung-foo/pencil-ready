@@ -683,11 +683,18 @@ feed would be `/no/feeds/pinterest.xml` to its own board (pins have no
 language field, so boards keep languages apart).
 
 One item per kind, newest first, homepage section order within a day:
-title, summary, the page URL with
+the title as `meta.pinTitle` ("Long division worksheets": topic first,
+then the word people search), the summary followed by
+`meta.pinDescription` (one shared line: who made it, free, no ads or
+login, new problems every print; plain, no hashtags or keyword lists),
+the page URL with
 `utm_source=pinterest&utm_medium=social&utm_campaign=worksheets&utm_content=<kind>`,
 the pin as `<enclosure>` and `<media:content>`, `guid`
-`pencilready:<locale>:<kind>`, and `pubDate` from `published` in the
-kind's content file.
+`pencilready:<locale>:<kind>:<edition>`, and `pubDate` from
+`published` in the kind's content file. `EDITION` (in the endpoint) is
+bumped only to re-pin everything after deleting the old pins; it is 2
+since the pre-launch reset (centred titles, new pin text) while the
+board was secret.
 
 `published` is the day the kind entered the feed, set once and never
 changed, whatever later edits do: the feed can't update a pin (nor can
