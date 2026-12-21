@@ -21,6 +21,9 @@ export const nb: UiStrings = {
             "Siden du leter etter finnes ikke. Gå tilbake til mattearkene.",
         worksheetTitle: "{title} — gratis generator for matteark | Pencil Ready",
         pinSubtitle: "Gratis generator for matteark",
+        pinTitle: "Matteark: {title}",
+        pinDescription:
+            "Laget av en pappa i Oslo til datterens mengdetrening. Gratis på pencilready.com, uten reklame og innlogging, med nye oppgaver hver gang du skriver ut.",
     },
     nav: {
         about: "Om",

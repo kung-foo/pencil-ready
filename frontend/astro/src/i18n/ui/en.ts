@@ -25,6 +25,11 @@ export const en = {
         worksheetTitle: "{title} — free math worksheet generator | Pencil Ready",
         /** Under the title on the Pinterest pin (`make og-images`). */
         pinSubtitle: "Free math worksheet generator",
+        /** Pin title in the Pinterest feed. Topic first, then the word people search. */
+        pinTitle: "{title} worksheets",
+        /** Pin description in the Pinterest feed, after the kind's summary. */
+        pinDescription:
+            "Made by a dad in Oslo for his daughter's practice. Free at pencilready.com, no ads or login, new problems every time you print.",
     },
     nav: {
         about: "About",

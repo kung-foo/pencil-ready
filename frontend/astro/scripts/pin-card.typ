@@ -90,7 +90,7 @@
   // below `title-min` it wraps instead (no title does today).
   let size = title-max
   while size > title-min and measure(heading(size)).width > avail { size -= 2pt }
-  let t = block(width: avail, par(leading: 0.25em, align(center, heading(size))))
+  let t = block(width: avail, align(center, par(leading: 0.25em, heading(size))))
 
   let mark = wordmark(size: 22pt, bar: 3.5pt, fill: white)
   let mark-y = margin * 0.9
