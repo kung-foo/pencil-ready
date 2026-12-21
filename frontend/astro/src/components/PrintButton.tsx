@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { WorksheetKind } from "@/lib/api";
+import { fetchWorksheet } from "@/lib/fetchWorksheet";
 import type { IslandStrings } from "@/i18n";
 import type { Locale } from "@/i18n/locales";
 
@@ -20,12 +22,15 @@ function isIOS() {
 
 /**
  * Print the worksheet PDF (not the whole web page), fetched on click. On
- * desktop browsers a hidden iframe pointed at the PDF URL handles it
- * cleanly — the print dialog uses the PDF's native page size. On iOS we
- * instead open the PDF in a new tab, straight from the click so no popup
- * blocker steps in; iOS's PDF viewer + share sheet is the user's only
- * practical path to AirPrint. Disabled while the preview shows an error,
- * since the same config would fail here too.
+ * desktop the PDF is fetched and checked first, then printed from a
+ * hidden iframe — the print dialog uses the PDF's native page size. A
+ * failed render reports its message through `onFailure` instead of
+ * printing the error text. On iOS the PDF opens in a new tab straight
+ * from the click: Safari blocks a tab opened after an `await`, and an
+ * error there shows as readable text in the tab. iOS's PDF viewer +
+ * share sheet is the user's only practical path to AirPrint. Disabled
+ * while the preview shows an error, since the same config would fail
+ * here too.
  */
 export function PrintButton({
     pdfUrl,
@@ -33,20 +38,34 @@ export function PrintButton({
     kind,
     locale,
     ui,
+    onFailure,
 }: {
     pdfUrl: string;
     disabled: boolean;
     kind: WorksheetKind;
     locale: Locale;
     ui: IslandStrings;
+    /** Called with the message on failure, `undefined` on a new attempt. */
+    onFailure: (message: string | undefined) => void;
 }) {
-    const onPrint = () => {
-        if (disabled) return;
+    const [busy, setBusy] = useState(false);
+
+    const onPrint = async () => {
+        if (disabled || busy) return;
         window.umami?.track("print", { kind, locale });
+        onFailure(undefined);
         if (isIOS()) {
             window.open(pdfUrl, "_blank");
             return;
         }
+        setBusy(true);
+        const file = await fetchWorksheet(pdfUrl, ui);
+        setBusy(false);
+        if (!file.ok) {
+            onFailure(file.message);
+            return;
+        }
+        const src = URL.createObjectURL(file.blob);
         const iframe = document.createElement("iframe");
         Object.assign(iframe.style, {
             position: "fixed",
@@ -56,7 +75,7 @@ export function PrintButton({
             height: "0",
             border: "0",
         });
-        iframe.src = pdfUrl;
+        iframe.src = src;
         iframe.onload = () => {
             requestAnimationFrame(() => {
                 try {
@@ -70,7 +89,10 @@ export function PrintButton({
         document.body.appendChild(iframe);
         // `afterprint` doesn't fire reliably for iframe print() in all
         // browsers; a generous timeout is the simplest correct cleanup.
-        setTimeout(() => iframe.remove(), 60_000);
+        setTimeout(() => {
+            iframe.remove();
+            URL.revokeObjectURL(src);
+        }, 60_000);
     };
 
     return (
@@ -79,7 +101,7 @@ export function PrintButton({
             variant="outline"
             className="w-full"
             onClick={onPrint}
-            disabled={disabled}
+            disabled={disabled || busy}
         >
             <Printer className="size-4" /> {ui.print}
         </Button>

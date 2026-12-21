@@ -115,6 +115,10 @@ export function WorksheetIsland({
         [cfg, names, locale, paper],
     );
     const failed = preview.error !== undefined;
+    // A failed Download / Print: shown under the buttons until the next
+    // attempt or settings change.
+    const [actionError, setActionError] = useState<string>();
+    useEffect(() => setActionError(undefined), [downloadUrl]);
 
     const onChange = (next: WorksheetConfig) => {
         if (next.kind !== kind) {
@@ -148,7 +152,8 @@ export function WorksheetIsland({
                     locale={locale}
                 />
                 <DownloadButton
-                    href={downloadUrl}
+                    url={downloadUrl}
+                    onFailure={setActionError}
                     disabled={failed}
                     kind={kind}
                     format={cfg.format}
@@ -157,11 +162,17 @@ export function WorksheetIsland({
                 />
                 <PrintButton
                     pdfUrl={pdfUrl}
+                    onFailure={setActionError}
                     disabled={failed}
                     kind={kind}
                     locale={locale}
                     ui={ui}
                 />
+                {actionError && (
+                    <p role="alert" className="text-sm text-destructive">
+                        {actionError}
+                    </p>
+                )}
             </div>
             <div className="aspect-[210/297] md:aspect-auto md:min-h-[80vh]">
                 <Preview state={preview} ui={ui} paper={paper} alt={imageAlt} />

@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { IslandStrings } from "@/i18n";
+import { messageForStatus } from "@/lib/fetchWorksheet";
 
 /** The preview's two image URLs for one config: the SVG browsers show
  * and the PNG in `<img src>` for crawlers (see `Preview`). */
@@ -17,12 +18,6 @@ export type PreviewState = {
     onError: () => void;
 };
 
-function messageForStatus(status: number, ui: IslandStrings): string {
-    if (status === 404) return ui.errorNotFound;
-    if (status >= 500) return ui.errorServer;
-    return ui.errorGeneric;
-}
-
 /**
  * Load state for the worksheet preview image.
  *
@@ -38,6 +33,8 @@ function messageForStatus(status: number, ui: IslandStrings): string {
  * means the image request itself was blocked or dropped (as in a
  * crawler's renderer), so the `<img>` stays. The response body is logged,
  * never shown: a stale or misconfigured server can answer with HTML.
+ * That check is async: if the config changes before it returns, its
+ * result belongs to the old image and is dropped.
  */
 export function useWorksheetImage(
     images: PreviewImages,
@@ -45,6 +42,8 @@ export function useWorksheetImage(
 ): PreviewState {
     const [shown, setShown] = useState<PreviewImages>();
     const [error, setError] = useState<string>();
+    const current = useRef(images.svg);
+    current.current = images.svg;
 
     // A new config starts clean: the previous error belonged to the old one.
     useEffect(() => setError(undefined), [images.svg]);
@@ -55,19 +54,22 @@ export function useWorksheetImage(
         error,
         onLoad: () => setShown(images),
         onError: async () => {
+            const url = images.svg;
+            let message: string | undefined;
             try {
-                const res = await fetch(images.svg);
+                const res = await fetch(url);
                 if (res.ok) return;
                 const body = await res.text().catch(() => "");
                 console.error(
-                    `Worksheet preview failed (${res.status}) for ${images.svg}`,
+                    `Worksheet preview failed (${res.status}) for ${url}`,
                     body,
                 );
-                setError(messageForStatus(res.status, ui));
+                message = messageForStatus(res.status, ui);
             } catch (e) {
                 console.error("Worksheet preview error", e);
-                setError(ui.errorUnreachable);
+                message = ui.errorUnreachable;
             }
+            if (current.current === url) setError(message);
         },
     };
 }

@@ -121,6 +121,7 @@ export const en = {
         errorUnreachable: "Couldn't reach the worksheet generator.",
         errorHint: "Check back in a moment, or refresh the page.",
         download: "Download",
+        preparing: "Preparing…",
         print: "Print",
         seed: "Worksheet code",
         seedPlaceholder: "random",

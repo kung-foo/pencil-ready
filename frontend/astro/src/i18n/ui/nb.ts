@@ -112,6 +112,7 @@ export const nb: UiStrings = {
         errorUnreachable: "Fikk ikke kontakt med tjenesten som lager arkene.",
         errorHint: "Prøv igjen om litt, eller last inn siden på nytt.",
         download: "Last ned",
+        preparing: "Gjør klart …",
         print: "Skriv ut",
         seed: "Arkkode",
         seedPlaceholder: "tilfeldig",

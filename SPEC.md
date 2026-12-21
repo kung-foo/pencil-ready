@@ -78,10 +78,13 @@ HTML + a single React island per worksheet page.
   the DOM from the first render, never gated on loading: Google renders
   the JavaScript but doesn't download images. While it loads, the
   previous image lies over it, faded. The `<img>` carries
-  `fetchpriority="high"`: it's the page's largest content. Download is a plain link to
-  `/api/worksheets/…` in the chosen format (PDF by default) and Print
-  opens the PDF; both fetch only on click. The answer key is PDF-only
-  and never in the preview.
+  `fetchpriority="high"`: it's the page's largest content.
+  Download and Print fetch only on click, from `/api/worksheets/…`
+  (the chosen format, PDF for print), and check the response first: a
+  failed render shows its message under the buttons instead of being
+  saved or printed. On iOS, Print opens the PDF URL in a new tab
+  straight from the click (Safari blocks a tab opened after an
+  `await`). The answer key is PDF-only and never in the preview.
 - Prefetching: `prefetch: { prefetchAll: true, defaultStrategy: "hover" }`.
 - Sitemap + robots.txt generated at build time via `@astrojs/sitemap`.
 - Header navigation is three buttons. **Worksheets** (search) lists every
