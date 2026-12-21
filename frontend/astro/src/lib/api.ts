@@ -514,6 +514,47 @@ export function worksheetUrl(
     locale: Locale,
     paper: Paper = DEFAULT_PAPER,
 ): string {
+    const s = apiSearchParams(cfg, names, locale, paper).toString();
+    return `/api/worksheets/${cfg.kind}${s ? `?${s}` : ""}`;
+}
+
+/** The worksheet as an image URL, for `<img src>`: the server's
+ * `/images/worksheets/{kind}.{ext}` alias of the API (see
+ * `handle_worksheet_image` in crates/server). The extension picks the
+ * format, so `format=` is left out, and so is the answer key: it's an
+ * extra PDF page an image can't show. Everything else matches
+ * `worksheetUrl`, so the image is the first page of what downloading
+ * the same config gives. */
+export function worksheetImageUrl(
+    cfg: WorksheetConfig,
+    names: { student?: string } | undefined,
+    locale: Locale,
+    paper: Paper,
+    ext: "svg" | "png",
+): string {
+    const qs = apiSearchParams(
+        { ...cfg, include_answers: false },
+        names,
+        locale,
+        paper,
+    );
+    qs.delete("format");
+    const s = qs.toString();
+    return `/images/worksheets/${cfg.kind}.${ext}${s ? `?${s}` : ""}`;
+}
+
+/** Seed of the page's example sheet: the portrait image each worksheet
+ * page lists in its structured data, and the front sheet of its
+ * link-preview card (scripts/og-images.ts). Changing it changes both. */
+export const EXAMPLE_SEED = 42;
+
+/** Query parameters the server expects for `cfg` (see `worksheetUrl`). */
+function apiSearchParams(
+    cfg: WorksheetConfig,
+    names: { student?: string } | undefined,
+    locale: Locale,
+    paper: Paper,
+): URLSearchParams {
     const qs = configToSearchParams(cfg);
     // Snapshot the frontend-form qs (with `level=…`) before the API
     // expansion below mutates it. This is what the QR points to so a
@@ -557,6 +598,5 @@ export function worksheetUrl(
         qs.set("share_url", shareUrl);
         qs.set("qr", "true");
     }
-    const s = qs.toString();
-    return `/api/worksheets/${cfg.kind}${s ? `?${s}` : ""}`;
+    return qs;
 }

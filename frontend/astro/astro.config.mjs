@@ -177,10 +177,12 @@ export default defineConfig({
       },
     },
     server: {
-      // Dev-only proxy: /api/* to the Rust backend so the island's
-      // useWorksheet fetches land same-origin from the browser's POV.
+      // Dev-only proxy: /api/* and its /images/* alias to the Rust
+      // backend so the island's requests land same-origin from the
+      // browser's POV.
       proxy: {
         "/api": "http://127.0.0.1:8080",
+        "/images": "http://127.0.0.1:8080",
         "/umami": "http://127.0.0.1:8080",
       },
     },

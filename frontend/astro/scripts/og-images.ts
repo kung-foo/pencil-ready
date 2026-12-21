@@ -23,6 +23,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import {
+    EXAMPLE_SEED,
     WORKSHEET_KINDS,
     applyFirstVisitDefaults,
     parseConfig,
@@ -39,8 +40,10 @@ const SERVER = path.join(REPO, "target/release/pencil-ready-server");
 const PORT = 18_089;
 const ORIGIN = `http://127.0.0.1:${PORT}`;
 
-// Front sheet first. Changing these changes every card.
-const SEEDS = [42, 7, 1234] as const;
+// Front sheet first: the page's example sheet (`EXAMPLE_SEED`), so the
+// card and the structured-data image show the same problems. Changing
+// these changes every card.
+const SEEDS = [EXAMPLE_SEED, 7, 1234] as const;
 
 /** Intermediate SVGs, root-relative so typst (`--root REPO`) can read them. */
 const svgPath = (locale: string, kind: string, seed: number) =>

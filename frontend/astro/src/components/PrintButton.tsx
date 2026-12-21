@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { WorksheetKind } from "@/lib/api";
-import type { WorksheetState } from "@/lib/useWorksheet";
+import { fetchWorksheet } from "@/lib/fetchWorksheet";
 import type { IslandStrings } from "@/i18n";
 import type { Locale } from "@/i18n/locales";
 
@@ -20,30 +21,53 @@ function isIOS() {
 }
 
 /**
- * Print the currently-loaded worksheet bytes (not the whole web page). On
- * desktop browsers a hidden iframe pointed at the blob URL handles it
- * cleanly — the print dialog uses the PDF's native A4 page size. On iOS
- * we instead pop the blob into a new tab; iOS's PDF viewer + share sheet
- * is the user's only practical path to AirPrint.
+ * Print the worksheet PDF (not the whole web page), fetched on click. On
+ * desktop the PDF is fetched and checked first, then printed from a
+ * hidden iframe — the print dialog uses the PDF's native page size. A
+ * failed render reports its message through `onFailure` instead of
+ * printing the error text. On iOS the PDF opens in a new tab instead;
+ * iOS's PDF viewer + share sheet is the user's only practical path to
+ * AirPrint. The tab is opened empty straight from the tap (iOS blocks a
+ * tab opened after an `await`), then pointed at the checked PDF as a
+ * blob: loaded from the server URL, iOS browsers add a "download
+ * add.pdf" bar.
  */
 export function PrintButton({
-    state,
+    pdfUrl,
     kind,
     locale,
     ui,
+    onFailure,
 }: {
-    state: WorksheetState;
+    pdfUrl: string;
     kind: WorksheetKind;
     locale: Locale;
     ui: IslandStrings;
+    /** Called with the message on failure, `undefined` on a new attempt,
+     * and the URL it was for (a late failure may belong to an old config). */
+    onFailure: (message: string | undefined, url: string) => void;
 }) {
-    const ready = state.status === "ready";
+    const [busy, setBusy] = useState(false);
 
-    const onPrint = () => {
-        if (!ready) return;
+    const onPrint = async () => {
+        if (busy) return;
         window.umami?.track("print", { kind, locale });
+        onFailure(undefined, pdfUrl);
+        // iOS: open the tab now, inside the tap.
+        const tab = isIOS() ? window.open("", "_blank") : null;
+        setBusy(true);
+        const file = await fetchWorksheet(pdfUrl, ui);
+        setBusy(false);
+        if (!file.ok) {
+            tab?.close();
+            onFailure(file.message, pdfUrl);
+            return;
+        }
+        const src = URL.createObjectURL(file.blob);
         if (isIOS()) {
-            window.open(state.blobUrl, "_blank");
+            // Not revoked: the tab shows it for as long as it stays open.
+            if (tab) tab.location.href = src;
+            else window.open(src, "_blank");
             return;
         }
         const iframe = document.createElement("iframe");
@@ -55,7 +79,7 @@ export function PrintButton({
             height: "0",
             border: "0",
         });
-        iframe.src = state.blobUrl;
+        iframe.src = src;
         iframe.onload = () => {
             requestAnimationFrame(() => {
                 try {
@@ -69,7 +93,10 @@ export function PrintButton({
         document.body.appendChild(iframe);
         // `afterprint` doesn't fire reliably for iframe print() in all
         // browsers; a generous timeout is the simplest correct cleanup.
-        setTimeout(() => iframe.remove(), 60_000);
+        setTimeout(() => {
+            iframe.remove();
+            URL.revokeObjectURL(src);
+        }, 60_000);
     };
 
     return (
@@ -78,7 +105,7 @@ export function PrintButton({
             variant="outline"
             className="w-full"
             onClick={onPrint}
-            disabled={!ready}
+            disabled={busy}
         >
             <Printer className="size-4" /> {ui.print}
         </Button>

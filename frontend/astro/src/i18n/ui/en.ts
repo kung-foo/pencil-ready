@@ -22,7 +22,7 @@ export const en = {
         notFoundTitle: "Not found — Pencil Ready",
         notFoundDescription:
             "The page you're looking for doesn't exist. Head back to the worksheets.",
-        worksheetTitle: "{title} — Pencil Ready",
+        worksheetTitle: "{title} — free math worksheet generator | Pencil Ready",
     },
     nav: {
         about: "About",
@@ -120,7 +120,6 @@ export const en = {
         errorGeneric: "Couldn't generate this worksheet.",
         errorUnreachable: "Couldn't reach the worksheet generator.",
         errorHint: "Check back in a moment, or refresh the page.",
-        previewTitle: "worksheet preview",
         download: "Download",
         preparing: "Preparing…",
         print: "Print",

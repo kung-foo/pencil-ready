@@ -41,6 +41,23 @@ Cargo workspace at the repo root with four crates under `crates/`:
   query params are typed per kind (utoipa `IntoParams`); response
   body is raw PDF/PNG/SVG bytes with `Content-Type` and
   `Content-Disposition: inline; filename=pencil-ready-<slug>.<ext>`.
+- `GET /images/worksheets/{kind}.{png,svg}?…` — the same API at an
+  image URL, for `<img src>`. The extension sets the format; the
+  request is rewritten to `/api/worksheets/{kind}?…&format=…` and sent
+  through the API router, so params, validation and errors match.
+  `Cache-Control: public, max-age=86400` when the query carries a
+  `seed` (deterministic), `no-store` without one and on errors.
+- Every worksheet response is seeded: a request without `seed` gets a
+  six-digit one picked by the server, named in `X-Worksheet-Seed` and
+  the filename. Every PNG and SVG (API and image route) carries an XMP
+  packet (`crates/server/src/xmp.rs`; an `iTXt` chunk in PNGs, the
+  root's first `<metadata>` in SVGs): IPTC creator and credit line
+  "Pencil Ready", copyright notice "© Pencil Ready, CC BY 4.0", web
+  statement of rights (the CC BY 4.0 URL) and licensor URL (the
+  worksheet's page, `/no/` for `locale=no`), which Google
+  Images shows under "About this image"; plus `pr:Seed` and `dc:source`,
+  the `/images/worksheets/<kind>.{png,svg}` URL that regenerates it — always
+  seeded, and without `student_name`, `share_url`, `qr` or `format`.
 - `GET /openapi.json` — OpenAPI spec generated from the typed params.
 - `GET /docs` — embedded Swagger UI.
 - `--framework`-less static serving: when
@@ -65,6 +82,24 @@ HTML + a single React island per worksheet page.
   InputGroup). Type-change navigations go through Astro's
   `ClientRouter` so there's a smooth View-Transitions swap, not a
   full reload.
+- The preview is always the first page as an image, whatever the
+  download format: a `<picture>` whose SVG `<source>` browsers show
+  and whose PNG `<img src>` (alt "{title} worksheet") is what Google
+  can index, both from `/images/worksheets/…`. The current `<img>` is in
+  the DOM from the first render, never gated on loading: Google renders
+  the JavaScript but doesn't download images. While it loads, the
+  previous image lies over it, faded. The `<img>` carries
+  `fetchpriority="high"`: it's the page's largest content.
+  Download and Print fetch only on click, from `/api/worksheets/…`
+  (the chosen format, PDF for print), and check the response first: a
+  failed render shows its message under the buttons instead of being
+  saved or printed. They stay enabled when the preview fails (a config
+  can be a valid multi-page PDF but not a one-page image). All three
+  use one seed: an emptied seed field draws one per config. On iOS, Print opens an empty tab straight from the
+  tap (iOS blocks a tab opened after an `await`) and points it at the
+  checked PDF as a `blob:` URL; loaded from the server URL, iOS
+  browsers add a "download add.pdf" bar. The answer key is PDF-only
+  and never in the preview.
 - Prefetching: `prefetch: { prefetchAll: true, defaultStrategy: "hover" }`.
 - Sitemap + robots.txt generated at build time via `@astrojs/sitemap`.
 - Header navigation is three buttons. **Worksheets** (search) lists every
@@ -583,10 +618,15 @@ show different numbers, so the card reads as one of many sheets).
 Each sheet renders with `solve_first`, so the first problem shows a
 worked answer, and the "Pencil Ready" wordmark (`lib/brand.typ`,
 shared with the site-wide card) sits on a tab in the top-right. The
-same URL is the `image` of the page's `LearningResource`, which is
-also the page's `mainEntityOfPage`; that's Google's "preferred image"
-hint for search thumbnails. Homepage, About and 404 keep the
-site-wide `og-image-1200x630.png`.
+same URL is the first `image` of the page's `LearningResource`, which
+is also the page's `mainEntityOfPage`; that's Google's "preferred
+image" hint for search thumbnails. The second `image` is the portrait
+example sheet: `/images/worksheets/<kind>.png` with the first-visit
+settings and `EXAMPLE_SEED` (42, also the card's front sheet), a URL
+written at build time and rendered by the server when fetched. It gives
+Google one stable portrait URL per page, since the live preview's seed
+is random per visit. Homepage, About and 404 keep the site-wide
+`og-image-1200x630.png`.
 
 `make og-images` (optionally `KINDS="multiply mean"`) regenerates
 them: `frontend/astro/scripts/og-images.ts` starts an API-only

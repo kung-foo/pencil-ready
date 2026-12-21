@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { navigate } from "astro:transitions/client";
 import { DownloadButton } from "@/components/DownloadButton";
 import { Preview } from "@/components/Preview";
@@ -8,13 +8,14 @@ import {
     applyFirstVisitDefaults,
     configToSearchParams,
     parseConfig,
+    worksheetImageUrl,
     worksheetUrl,
     type WorksheetConfig,
     type WorksheetKind,
 } from "@/lib/api";
 import { useNames } from "@/lib/useNames";
 import { usePaper } from "@/lib/usePaper";
-import { useWorksheet } from "@/lib/useWorksheet";
+import { useWorksheetImage } from "@/lib/useWorksheetImage";
 import type { IslandStrings, LevelStrings } from "@/i18n";
 import { localizePath, type Locale } from "@/i18n/locales";
 
@@ -41,11 +42,14 @@ export function WorksheetIsland({
     locale,
     ui,
     levelStrings,
+    imageAlt,
 }: {
     kind: WorksheetKind;
     locale: Locale;
     ui: IslandStrings;
     levelStrings: LevelStrings;
+    /** Alt text for the preview image, e.g. "Addition worksheet". */
+    imageAlt: string;
 }) {
     const pagePath = (k: WorksheetKind, qs: string) =>
         `${localizePath(`/worksheets/${k}/`, locale)}${qs ? `?${qs}` : ""}`;
@@ -90,23 +94,50 @@ export function WorksheetIsland({
     }, []);
     const [names, patchNames] = useNames();
     const paper = usePaper();
-    const url = useMemo(
-        () => worksheetUrl(cfg, names, locale, paper),
-        [cfg, names, locale, paper],
-    );
-    const state = useWorksheet(url, ui);
-    // Print always goes through a PDF: printing a PNG blob from the hidden
-    // iframe comes out blank. When the configured format is already PDF,
-    // reuse the preview's bytes instead of fetching them twice.
-    const pdfUrl = useMemo(
+    // One seed for the preview, Download and Print. An emptied seed field
+    // means "random", but the three requests must still draw the same
+    // worksheet: pick one per config. The field itself stays empty.
+    const seeded = useMemo(
         () =>
-            cfg.format === "pdf"
-                ? null
-                : worksheetUrl({ ...cfg, format: "pdf" }, names, locale, paper),
-        [cfg, names, locale, paper],
+            cfg.seed === undefined
+                ? { ...cfg, seed: Math.floor(Math.random() * 1_000_000) }
+                : cfg,
+        [cfg],
     );
-    const pdfState = useWorksheet(pdfUrl, ui);
-    const printState = pdfUrl === null ? state : pdfState;
+    // The preview is always the first page as an image (`/images/...`
+    // alias of the API). Download and Print fetch on click: the
+    // configured format, and always a PDF for printing (a PNG printed
+    // from the hidden iframe comes out blank).
+    const images = useMemo(
+        () => ({
+            svg: worksheetImageUrl(seeded, names, locale, paper, "svg"),
+            png: worksheetImageUrl(seeded, names, locale, paper, "png"),
+        }),
+        [seeded, names, locale, paper],
+    );
+    const preview = useWorksheetImage(images, ui);
+    const downloadUrl = useMemo(
+        () => worksheetUrl(seeded, names, locale, paper),
+        [seeded, names, locale, paper],
+    );
+    const pdfUrl = useMemo(
+        () => worksheetUrl({ ...seeded, format: "pdf" }, names, locale, paper),
+        [seeded, names, locale, paper],
+    );
+    // A failed Download / Print: shown under the buttons until the next
+    // attempt or settings change. Buttons stay enabled when the preview
+    // fails: they check their own response, and a config can be a valid
+    // PDF yet not a valid image (more than one page). A failure that
+    // returns after the settings changed belongs to the old config and is
+    // dropped.
+    const [actionError, setActionError] = useState<string>();
+    useEffect(() => setActionError(undefined), [downloadUrl]);
+    const current = useRef({ downloadUrl, pdfUrl });
+    current.current = { downloadUrl, pdfUrl };
+    const onActionFailure = (message: string | undefined, url: string) => {
+        const { downloadUrl, pdfUrl } = current.current;
+        if (url === downloadUrl || url === pdfUrl) setActionError(message);
+    };
 
     const onChange = (next: WorksheetConfig) => {
         if (next.kind !== kind) {
@@ -140,20 +171,28 @@ export function WorksheetIsland({
                     locale={locale}
                 />
                 <DownloadButton
-                    state={state}
+                    url={downloadUrl}
+                    onFailure={onActionFailure}
                     kind={kind}
+                    format={cfg.format}
                     locale={locale}
                     ui={ui}
                 />
                 <PrintButton
-                    state={printState}
+                    pdfUrl={pdfUrl}
+                    onFailure={onActionFailure}
                     kind={kind}
                     locale={locale}
                     ui={ui}
                 />
+                {actionError && (
+                    <p role="alert" className="text-sm text-destructive">
+                        {actionError}
+                    </p>
+                )}
             </div>
             <div className="aspect-[210/297] md:aspect-auto md:min-h-[80vh]">
-                <Preview cfg={cfg} state={state} ui={ui} paper={paper} />
+                <Preview state={preview} ui={ui} paper={paper} alt={imageAlt} />
             </div>
         </div>
     );

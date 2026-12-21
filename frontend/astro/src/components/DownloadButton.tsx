@@ -1,45 +1,66 @@
+import { useState } from "react";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { WorksheetKind } from "@/lib/api";
-import type { WorksheetState } from "@/lib/useWorksheet";
+import type { Format, WorksheetKind } from "@/lib/api";
+import { fetchWorksheet } from "@/lib/fetchWorksheet";
 import type { IslandStrings } from "@/i18n";
 import type { Locale } from "@/i18n/locales";
 
+/**
+ * Fetch the worksheet in the chosen format on click, check it, then save
+ * it under the server's filename. A failed render reports its message
+ * through `onFailure` instead of saving a file that holds the error
+ * text.
+ */
 export function DownloadButton({
-    state,
+    url,
     kind,
+    format,
     locale,
     ui,
+    onFailure,
 }: {
-    state: WorksheetState;
+    url: string;
     kind: WorksheetKind;
+    format: Format;
     locale: Locale;
     ui: IslandStrings;
+    /** Called with the message on failure, `undefined` on a new attempt,
+     * and the URL it was for (a late failure may belong to an old config). */
+    onFailure: (message: string | undefined, url: string) => void;
 }) {
-    if (state.status === "ready") {
-        const format = state.filename.split(".").pop() ?? "pdf";
-        return (
-            <Button asChild className="w-full">
-                <a
-                    href={state.blobUrl}
-                    download={state.filename}
-                    onClick={() =>
-                        window.umami?.track("download", {
-                            kind,
-                            format,
-                            locale,
-                        })
-                    }
-                >
-                    <Download className="size-4" /> {ui.download}
-                </a>
-            </Button>
-        );
-    }
+    const [busy, setBusy] = useState(false);
+
+    const onClick = async () => {
+        if (busy) return;
+        window.umami?.track("download", { kind, format, locale });
+        onFailure(undefined, url);
+        setBusy(true);
+        const file = await fetchWorksheet(url, ui);
+        setBusy(false);
+        if (!file.ok) {
+            onFailure(file.message, url);
+            return;
+        }
+        const href = URL.createObjectURL(file.blob);
+        const a = document.createElement("a");
+        a.href = href;
+        a.download = file.filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        // Give the browser time to start the download before releasing it.
+        setTimeout(() => URL.revokeObjectURL(href), 60_000);
+    };
+
     return (
-        <Button disabled className="w-full">
-            <Download className="size-4" />{" "}
-            {state.status === "error" ? ui.download : ui.preparing}
+        <Button
+            type="button"
+            className="w-full"
+            disabled={busy}
+            onClick={onClick}
+        >
+            <Download className="size-4" /> {busy ? ui.preparing : ui.download}
         </Button>
     );
 }

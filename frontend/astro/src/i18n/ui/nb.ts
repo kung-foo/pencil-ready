@@ -19,7 +19,7 @@ export const nb: UiStrings = {
         notFoundTitle: "Fant ikke siden — Pencil Ready",
         notFoundDescription:
             "Siden du leter etter finnes ikke. Gå tilbake til mattearkene.",
-        worksheetTitle: "{title} — Pencil Ready",
+        worksheetTitle: "{title} — gratis generator for matteark | Pencil Ready",
     },
     nav: {
         about: "Om",
@@ -111,7 +111,6 @@ export const nb: UiStrings = {
         errorGeneric: "Klarte ikke å lage arket.",
         errorUnreachable: "Fikk ikke kontakt med tjenesten som lager arkene.",
         errorHint: "Prøv igjen om litt, eller last inn siden på nytt.",
-        previewTitle: "forhåndsvisning av arket",
         download: "Last ned",
         preparing: "Gjør klart …",
         print: "Skriv ut",
