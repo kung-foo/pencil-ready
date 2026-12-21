@@ -82,9 +82,11 @@ HTML + a single React island per worksheet page.
   Download and Print fetch only on click, from `/api/worksheets/…`
   (the chosen format, PDF for print), and check the response first: a
   failed render shows its message under the buttons instead of being
-  saved or printed. On iOS, Print opens the PDF URL in a new tab
-  straight from the click (Safari blocks a tab opened after an
-  `await`). The answer key is PDF-only and never in the preview.
+  saved or printed. On iOS, Print opens an empty tab straight from the
+  tap (iOS blocks a tab opened after an `await`) and points it at the
+  checked PDF as a `blob:` URL; loaded from the server URL, iOS
+  browsers add a "download add.pdf" bar. The answer key is PDF-only
+  and never in the preview.
 - Prefetching: `prefetch: { prefetchAll: true, defaultStrategy: "hover" }`.
 - Sitemap + robots.txt generated at build time via `@astrojs/sitemap`.
 - Header navigation is three buttons. **Worksheets** (search) lists every

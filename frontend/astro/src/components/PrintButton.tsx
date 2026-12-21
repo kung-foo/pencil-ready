@@ -25,12 +25,13 @@ function isIOS() {
  * desktop the PDF is fetched and checked first, then printed from a
  * hidden iframe — the print dialog uses the PDF's native page size. A
  * failed render reports its message through `onFailure` instead of
- * printing the error text. On iOS the PDF opens in a new tab straight
- * from the click: Safari blocks a tab opened after an `await`, and an
- * error there shows as readable text in the tab. iOS's PDF viewer +
- * share sheet is the user's only practical path to AirPrint. Disabled
- * while the preview shows an error, since the same config would fail
- * here too.
+ * printing the error text. On iOS the PDF opens in a new tab instead;
+ * iOS's PDF viewer + share sheet is the user's only practical path to
+ * AirPrint. The tab is opened empty straight from the tap (iOS blocks a
+ * tab opened after an `await`), then pointed at the checked PDF as a
+ * blob: loaded from the server URL, iOS browsers add a "download
+ * add.pdf" bar. Disabled while the preview shows an error, since the
+ * same config would fail here too.
  */
 export function PrintButton({
     pdfUrl,
@@ -54,18 +55,23 @@ export function PrintButton({
         if (disabled || busy) return;
         window.umami?.track("print", { kind, locale });
         onFailure(undefined);
-        if (isIOS()) {
-            window.open(pdfUrl, "_blank");
-            return;
-        }
+        // iOS: open the tab now, inside the tap.
+        const tab = isIOS() ? window.open("", "_blank") : null;
         setBusy(true);
         const file = await fetchWorksheet(pdfUrl, ui);
         setBusy(false);
         if (!file.ok) {
+            tab?.close();
             onFailure(file.message);
             return;
         }
         const src = URL.createObjectURL(file.blob);
+        if (isIOS()) {
+            // Not revoked: the tab shows it for as long as it stays open.
+            if (tab) tab.location.href = src;
+            else window.open(src, "_blank");
+            return;
+        }
         const iframe = document.createElement("iframe");
         Object.assign(iframe.style, {
             position: "fixed",
