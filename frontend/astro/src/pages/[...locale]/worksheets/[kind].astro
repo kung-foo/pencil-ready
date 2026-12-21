@@ -60,6 +60,17 @@ if (!existsSync(path.join(process.cwd(), "public", ogImagePath))) {
 }
 const ogImage = absoluteUrl(ogImagePath);
 
+// Per-kind Pinterest pin (2:3), also from `make og-images`, as the page's
+// second og:image: Pinterest's "Save from website" runs no JavaScript and
+// rejects the landscape card. Link previews keep taking the first.
+const pinImagePath = `/pins/${locale}/${kind}.png`;
+if (!existsSync(path.join(process.cwd(), "public", pinImagePath))) {
+    throw new Error(
+        `missing Pinterest pin public${pinImagePath}: run \`make og-images KINDS=${kind}\``,
+    );
+}
+const pinImage = absoluteUrl(pinImagePath);
+
 // The example sheet as a portrait image: the first-visit settings at a
 // fixed seed, rendered by the server's /images alias when fetched. The
 // live preview uses a random seed per visit, so this gives Google one
@@ -126,6 +137,7 @@ const jsonLd = [
     markdown={markdownPath(kind)}
     ogImage={ogImage}
     ogImageAlt={resourceName}
+    ogImagePortrait={{ url: pinImage, width: 1000, height: 1500 }}
 >
     <!--
     Page layout mirrors the React WorksheetPage 1:1: the island covers the

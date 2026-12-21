@@ -1,12 +1,14 @@
-// Generate the per-kind og:image cards in public/og/<locale>/<kind>.png.
+// Generate the per-kind og:image cards in public/og/<locale>/<kind>.png
+// and the Pinterest pins in public/pins/<locale>/<kind>.png.
 //
 // Run with `make og-images` (from the repo root). For every locale and
 // worksheet kind it renders three seeded worksheets with the same
 // first-visit settings the page's configurator lands on (shared code:
 // `parseConfig`, `applyFirstVisitDefaults`, `worksheetUrl`), then
-// composes them into a 1200×630 card with scripts/og-card.typ (rendered
-// at 4× by typst, downscaled by ImageMagick's `magick`, quantized by
-// `pngquant`).
+// composes them into a 1200×630 card with scripts/og-card.typ, and the
+// front sheet alone into a 1000×1500 pin with scripts/pin-card.typ
+// (both rendered at 4× by typst, downscaled by ImageMagick's `magick`,
+// quantized by `pngquant`).
 //
 // The renders come from a throwaway API-only release server, so the
 // cards always match what the live site would produce. Seeds are fixed:
@@ -17,7 +19,7 @@
 // KINDS="multiply mean"`.
 
 import { spawn, execFile, type ChildProcess } from "node:child_process";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,6 +33,7 @@ import {
     type WorksheetKind,
 } from "@/lib/api";
 import { LOCALES } from "@/i18n/locales";
+import { t } from "@/i18n";
 
 const run = promisify(execFile);
 
@@ -132,6 +135,79 @@ async function card(locale: (typeof LOCALES)[number], kind: WorksheetKind) {
     // Quantize to a 256-colour palette: the card is mostly flat paper,
     // white and near-black text, so this cuts the committed PNG to well
     // under half with no visible change.
+    await run("pngquant", [
+        "--speed",
+        "1",
+        "--strip",
+        "--force",
+        "--output",
+        png,
+        full,
+    ]);
+    console.log(`wrote ${path.relative(REPO, png)}`);
+    await pin(locale, kind, front);
+}
+
+/**
+ * The kind's title in `locale`, from its content file's frontmatter (the
+ * content collection itself needs Astro; this script runs outside it).
+ */
+async function title(locale: (typeof LOCALES)[number], kind: WorksheetKind) {
+    const file = path.join(
+        ASTRO,
+        "src/content/worksheets",
+        locale.bcp47,
+        `${kind}.md`,
+    );
+    const m = (await readFile(file, "utf8")).match(
+        /^title:\s*(?:"(.*)"|'(.*)'|(.*?))\s*$/m,
+    );
+    const found = m && (m[1] ?? m[2] ?? m[3]);
+    if (!found) throw new Error(`no title in ${path.relative(REPO, file)}`);
+    return found;
+}
+
+/** The Pinterest pin: the front sheet (`EXAMPLE_SEED`) under a title band. */
+async function pin(
+    locale: (typeof LOCALES)[number],
+    kind: WorksheetKind,
+    sheet: string,
+) {
+    const png = path.join(ASTRO, "public/pins", locale.id, `${kind}.png`);
+    await mkdir(path.dirname(png), { recursive: true });
+    const big = path.join(REPO, "output/pins", locale.id, `${kind}@4x.png`);
+    const full = path.join(REPO, "output/pins", locale.id, `${kind}.png`);
+    await mkdir(path.dirname(big), { recursive: true });
+    await run(
+        "typst",
+        [
+            "compile",
+            "--root",
+            REPO,
+            "--font-path",
+            path.join(REPO, "fonts"),
+            "--ppi",
+            "576",
+            "--input",
+            `sheet=${sheet}`,
+            "--input",
+            `title=${await title(locale, kind)}`,
+            "--input",
+            `subtitle=${t(locale.id).meta.pinSubtitle}`,
+            path.join(ASTRO, "scripts/pin-card.typ"),
+            big,
+        ],
+        { cwd: REPO },
+    );
+    await run("magick", [
+        big,
+        "-filter",
+        "Lanczos",
+        "-resize",
+        "1000x1500",
+        "-strip",
+        full,
+    ]);
     await run("pngquant", [
         "--speed",
         "1",

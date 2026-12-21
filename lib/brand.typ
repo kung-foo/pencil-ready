@@ -20,13 +20,14 @@
 // stretched to the exact width of the text. `measure` gives the rendered
 // width so the bar always matches no matter the font metrics. The pencil
 // top sits at the bottom of the measure box so descenders ("y" in Ready)
-// cross the top of the bar. `bar` is the pencil's height.
-#let wordmark(size: 130pt, bar: 20pt) = context {
+// cross the top of the bar. `bar` is the pencil's height; `fill` the
+// text colour (white on the Pinterest pin's blue band).
+#let wordmark(size: 130pt, bar: 20pt, fill: rgb("#1e293b")) = context {
   let title = text(
     font: "Crimson Text",
     weight: "semibold",
     size: size,
-    fill: rgb("#1e293b"),
+    fill: fill,
   )[Pencil Ready]
   let m = measure(title)
   block(width: m.width, height: m.height, {

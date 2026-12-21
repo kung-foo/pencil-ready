@@ -49,8 +49,9 @@ pencilready-logo-spec.md             — brand mark / pencil underline spec
   (every locale), Norwegian title + instructions in `crates/core/src/meta.rs`,
   catalog entry in `WORKSHEET_KINDS` in `frontend/astro/src/lib/api.ts`,
   server handler + params struct in `crates/server/src/main.rs`,
-  link-preview cards via `make og-images KINDS=<kind>` (committed; the
-  build fails without them — SPEC.md → Link-preview cards).
+  link-preview cards and Pinterest pins via `make og-images KINDS=<kind>`
+  (committed; the build fails without them — SPEC.md → Link-preview
+  cards).
 - Dedup logic in generators uses `pad_with_duplicates` (in
   `pencil-ready-core`'s `lib.rs`) so narrow constraint spaces still
   fill a page — don't re-introduce "bail on < N unique" guards.
@@ -99,5 +100,5 @@ pencilready-logo-spec.md             — brand mark / pencil underline spec
   and — for worksheet copy — a `LocaleStrings` table plus titles and
   instructions in `crates/core`, plus the language name in the
   "What's inside" sentence of every `components/about/About*.astro`.
-  Then `make og-images` for the new locale's link-preview cards.
+  Then `make og-images` for the new locale's link-preview cards and pins.
   "Pencil Ready" and the motto stay English.
