@@ -49,7 +49,13 @@ export type Locale = (typeof LOCALES)[number]["id"];
 export type LocaleDef = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = "en";
-export const SITE_ORIGIN = "https://pencilready.com";
+// `PENCIL_READY_SITE_ORIGIN` overrides it at build time, for testing a
+// build behind another public hostname (a tunnel) where crawlers must
+// not be sent to production by the canonical, og:url or og:image.
+export const SITE_ORIGIN =
+    (typeof process !== "undefined" &&
+        process.env.PENCIL_READY_SITE_ORIGIN?.replace(/\/$/, "")) ||
+    "https://pencilready.com";
 
 /** Name of the cookie the language selector sets (see SPEC.md → Language). */
 export const LANG_COOKIE = "lang";

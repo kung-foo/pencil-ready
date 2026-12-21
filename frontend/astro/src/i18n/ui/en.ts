@@ -23,6 +23,8 @@ export const en = {
         notFoundDescription:
             "The page you're looking for doesn't exist. Head back to the worksheets.",
         worksheetTitle: "{title} — free math worksheet generator | Pencil Ready",
+        /** Under the title on the Pinterest pin (`make og-images`). */
+        pinSubtitle: "Free math worksheet generator",
     },
     nav: {
         about: "About",

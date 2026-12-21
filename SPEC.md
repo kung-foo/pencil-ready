@@ -645,6 +645,39 @@ card is missing, so a new kind or locale can't ship without one.
 The card is landscape because link previews are; it is not the image
 for Google Images, which needs a portrait sheet in the page itself.
 
+### Pinterest pins
+
+Every worksheet page also has a 1000×1500 (2:3) pin at
+`frontend/astro/public/pins/<locale>/<kind>.png`, as its **second**
+`og:image` (with its own width, height and alt). Link previews take the
+first `og:image`, the card. Pinterest's "Save from website" fetches the
+page without running JavaScript (the live preview `<img>` is invisible
+to it), and only offers portrait or square images of at least 200×300,
+so without the pin it found nothing to save. Tested 2026-12-21 through
+a tunnel: Pinterestbot fetched the page, its image proxy fetched both
+`og:image`s, and the dialog offered the pin.
+
+The pin (`scripts/pin-card.typ`): a band in the site's primary blue
+with the wordmark (white text, `lib/brand.typ`) top left, the motto top
+right, the title and `meta.pinSubtitle` ("Free math worksheet
+generator", localized) centred, and the pencil along the band's bottom
+edge. Below it the example sheet (`EXAMPLE_SEED`, `solve_first`, the
+card's front sheet), whole, its top overlapping the band. The band is
+the same height on every pin: long titles shrink to fit one line (50pt
+down to 34pt) and keep a full-size title's baseline. Blue rather than
+the dark ink because the pencil's graphite tip disappears into ink.
+
+`make og-images` writes the pins alongside the cards, from the same
+renders; the title comes from the kind's content file. Like the cards
+they're committed, and the worksheet page fails the build when one is
+missing. Rerun after changing a kind's layout, first-visit defaults or
+title.
+
+To test what a crawler sees, build with `PENCIL_READY_SITE_ORIGIN` set
+to a public tunnel's origin (e.g. a Tailscale funnel): every absolute
+URL (canonical, `og:url`, both `og:image`s) then points at the tunnel
+instead of production.
+
 ## Concept levels
 
 Some worksheet kinds expose their configuration through a small set

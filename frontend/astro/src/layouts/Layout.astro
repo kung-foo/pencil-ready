@@ -46,6 +46,13 @@ interface Props {
     ogImage?: string;
     /** Alt text for `ogImage`. Omitted for the site-wide card. */
     ogImageAlt?: string;
+    /**
+     * A second, portrait `og:image` after the card. Link previews take
+     * the first `og:image`; Pinterest's "Save from website" rejects
+     * landscape images and runs no JavaScript, so this is the one it
+     * can use.
+     */
+    ogImagePortrait?: { url: string; width: number; height: number };
 }
 
 const {
@@ -57,6 +64,7 @@ const {
     markdown,
     ogImage = "https://pencilready.com/og-image-1200x630.png",
     ogImageAlt,
+    ogImagePortrait,
 } = Astro.props;
 
 // Search engines want 25–160 characters (Bing flags anything outside);
@@ -179,6 +187,24 @@ const umami = {
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         {ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
+        {
+            ogImagePortrait && (
+                <>
+                    <meta property="og:image" content={ogImagePortrait.url} />
+                    <meta
+                        property="og:image:width"
+                        content={String(ogImagePortrait.width)}
+                    />
+                    <meta
+                        property="og:image:height"
+                        content={String(ogImagePortrait.height)}
+                    />
+                    {ogImageAlt && (
+                        <meta property="og:image:alt" content={ogImageAlt} />
+                    )}
+                </>
+            )
+        }
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={title} />
         {

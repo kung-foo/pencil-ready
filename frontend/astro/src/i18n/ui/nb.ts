@@ -20,6 +20,7 @@ export const nb: UiStrings = {
         notFoundDescription:
             "Siden du leter etter finnes ikke. Gå tilbake til mattearkene.",
         worksheetTitle: "{title} — gratis generator for matteark | Pencil Ready",
+        pinSubtitle: "Gratis generator for matteark",
     },
     nav: {
         about: "Om",
