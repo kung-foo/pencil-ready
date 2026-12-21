@@ -82,7 +82,9 @@ HTML + a single React island per worksheet page.
   Download and Print fetch only on click, from `/api/worksheets/…`
   (the chosen format, PDF for print), and check the response first: a
   failed render shows its message under the buttons instead of being
-  saved or printed. On iOS, Print opens an empty tab straight from the
+  saved or printed. They stay enabled when the preview fails (a config
+  can be a valid multi-page PDF but not a one-page image). All three
+  use one seed: an emptied seed field draws one per config. On iOS, Print opens an empty tab straight from the
   tap (iOS blocks a tab opened after an `await`) and points it at the
   checked PDF as a `blob:` URL; loaded from the server URL, iOS
   browsers add a "download add.pdf" bar. The answer key is PDF-only

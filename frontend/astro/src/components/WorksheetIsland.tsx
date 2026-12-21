@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { navigate } from "astro:transitions/client";
 import { DownloadButton } from "@/components/DownloadButton";
 import { Preview } from "@/components/Preview";
@@ -94,31 +94,50 @@ export function WorksheetIsland({
     }, []);
     const [names, patchNames] = useNames();
     const paper = usePaper();
+    // One seed for the preview, Download and Print. An emptied seed field
+    // means "random", but the three requests must still draw the same
+    // worksheet: pick one per config. The field itself stays empty.
+    const seeded = useMemo(
+        () =>
+            cfg.seed === undefined
+                ? { ...cfg, seed: Math.floor(Math.random() * 1_000_000) }
+                : cfg,
+        [cfg],
+    );
     // The preview is always the first page as an image (`/images/...`
-    // alias of the API). Download and Print are plain URLs the browser
-    // fetches on click: the configured format, and always a PDF for
-    // printing (a PNG printed from the hidden iframe comes out blank).
+    // alias of the API). Download and Print fetch on click: the
+    // configured format, and always a PDF for printing (a PNG printed
+    // from the hidden iframe comes out blank).
     const images = useMemo(
         () => ({
-            svg: worksheetImageUrl(cfg, names, locale, paper, "svg"),
-            png: worksheetImageUrl(cfg, names, locale, paper, "png"),
+            svg: worksheetImageUrl(seeded, names, locale, paper, "svg"),
+            png: worksheetImageUrl(seeded, names, locale, paper, "png"),
         }),
-        [cfg, names, locale, paper],
+        [seeded, names, locale, paper],
     );
     const preview = useWorksheetImage(images, ui);
     const downloadUrl = useMemo(
-        () => worksheetUrl(cfg, names, locale, paper),
-        [cfg, names, locale, paper],
+        () => worksheetUrl(seeded, names, locale, paper),
+        [seeded, names, locale, paper],
     );
     const pdfUrl = useMemo(
-        () => worksheetUrl({ ...cfg, format: "pdf" }, names, locale, paper),
-        [cfg, names, locale, paper],
+        () => worksheetUrl({ ...seeded, format: "pdf" }, names, locale, paper),
+        [seeded, names, locale, paper],
     );
-    const failed = preview.error !== undefined;
     // A failed Download / Print: shown under the buttons until the next
-    // attempt or settings change.
+    // attempt or settings change. Buttons stay enabled when the preview
+    // fails: they check their own response, and a config can be a valid
+    // PDF yet not a valid image (more than one page). A failure that
+    // returns after the settings changed belongs to the old config and is
+    // dropped.
     const [actionError, setActionError] = useState<string>();
     useEffect(() => setActionError(undefined), [downloadUrl]);
+    const current = useRef({ downloadUrl, pdfUrl });
+    current.current = { downloadUrl, pdfUrl };
+    const onActionFailure = (message: string | undefined, url: string) => {
+        const { downloadUrl, pdfUrl } = current.current;
+        if (url === downloadUrl || url === pdfUrl) setActionError(message);
+    };
 
     const onChange = (next: WorksheetConfig) => {
         if (next.kind !== kind) {
@@ -153,8 +172,7 @@ export function WorksheetIsland({
                 />
                 <DownloadButton
                     url={downloadUrl}
-                    onFailure={setActionError}
-                    disabled={failed}
+                    onFailure={onActionFailure}
                     kind={kind}
                     format={cfg.format}
                     locale={locale}
@@ -162,8 +180,7 @@ export function WorksheetIsland({
                 />
                 <PrintButton
                     pdfUrl={pdfUrl}
-                    onFailure={setActionError}
-                    disabled={failed}
+                    onFailure={onActionFailure}
                     kind={kind}
                     locale={locale}
                     ui={ui}

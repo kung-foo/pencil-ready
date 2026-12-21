@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { IslandStrings } from "@/i18n";
 import { messageForStatus } from "@/lib/fetchWorksheet";
 
@@ -9,6 +9,9 @@ export type PreviewImages = { svg: string; png: string };
 export type PreviewState = {
     /** The image for the current config. Always rendered (see below). */
     images: PreviewImages;
+    /** Changes when the current image should load again (a retry), so
+     * `Preview` can key its `<img>` on it. */
+    attempt: number;
     /** The last image that finished loading, shown over `images` until it
      * has loaded too. `undefined` before the first load. */
     shown?: PreviewImages;
@@ -17,6 +20,10 @@ export type PreviewState = {
     onLoad: () => void;
     onError: () => void;
 };
+
+/** How many times a failed image is loaded again when the server says
+ * the config is fine (a dropped request, a restart). */
+const RETRIES = 1;
 
 /**
  * Load state for the worksheet preview image.
@@ -30,38 +37,54 @@ export type PreviewState = {
  * An `<img>` can't see the HTTP status, so on `onerror` the URL is
  * fetched once to tell a rejected config (400) from a missing kind (404)
  * or a server fault (5xx), and the matching message is shown. A 200 there
- * means the image request itself was blocked or dropped (as in a
- * crawler's renderer), so the `<img>` stays. The response body is logged,
- * never shown: a stale or misconfigured server can answer with HTML.
- * That check is async: if the config changes before it returns, its
- * result belongs to the old image and is dropped.
+ * means the image request itself failed (a dropped connection, or a
+ * crawler's renderer that doesn't load images): the `<img>` stays and is
+ * loaded once more. The response body is logged, never shown: a stale or
+ * misconfigured server can answer with HTML.
+ *
+ * That check is async, so each config change starts a new generation and
+ * a check that returns for an earlier one is dropped — even when the URL
+ * is the same again (A → B → A).
  */
 export function useWorksheetImage(
     images: PreviewImages,
     ui: IslandStrings,
 ): PreviewState {
     const [shown, setShown] = useState<PreviewImages>();
-    const [error, setError] = useState<string>();
-    const current = useRef(images.svg);
-    current.current = images.svg;
+    const [error, setError] = useState<{ gen: number; message: string }>();
+    const [retry, setRetry] = useState<{ gen: number; n: number }>();
 
-    // A new config starts clean: the previous error belonged to the old one.
-    useEffect(() => setError(undefined), [images.svg]);
+    // Generation: bumped during render whenever the config's URL changes,
+    // so the handlers created in that render carry the new number. Errors
+    // and retries are stored with their generation and ignored once stale.
+    const gen = useRef(0);
+    const lastSvg = useRef<string>(undefined);
+    if (lastSvg.current !== images.svg) {
+        lastSvg.current = images.svg;
+        gen.current += 1;
+    }
+    const myGen = gen.current;
+    const attempt = retry?.gen === myGen ? retry.n : 0;
 
     return {
         images,
+        attempt,
         shown,
-        error,
+        error: error?.gen === myGen ? error.message : undefined,
         onLoad: () => setShown(images),
         onError: async () => {
-            const url = images.svg;
-            let message: string | undefined;
+            let message: string;
             try {
-                const res = await fetch(url);
-                if (res.ok) return;
+                const res = await fetch(images.svg);
+                if (res.ok) {
+                    if (gen.current === myGen && attempt < RETRIES) {
+                        setRetry({ gen: myGen, n: attempt + 1 });
+                    }
+                    return;
+                }
                 const body = await res.text().catch(() => "");
                 console.error(
-                    `Worksheet preview failed (${res.status}) for ${url}`,
+                    `Worksheet preview failed (${res.status}) for ${images.svg}`,
                     body,
                 );
                 message = messageForStatus(res.status, ui);
@@ -69,7 +92,7 @@ export function useWorksheetImage(
                 console.error("Worksheet preview error", e);
                 message = ui.errorUnreachable;
             }
-            if (current.current === url) setError(message);
+            if (gen.current === myGen) setError({ gen: myGen, message });
         },
     };
 }

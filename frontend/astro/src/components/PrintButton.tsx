@@ -30,31 +30,29 @@ function isIOS() {
  * AirPrint. The tab is opened empty straight from the tap (iOS blocks a
  * tab opened after an `await`), then pointed at the checked PDF as a
  * blob: loaded from the server URL, iOS browsers add a "download
- * add.pdf" bar. Disabled while the preview shows an error, since the
- * same config would fail here too.
+ * add.pdf" bar.
  */
 export function PrintButton({
     pdfUrl,
-    disabled,
     kind,
     locale,
     ui,
     onFailure,
 }: {
     pdfUrl: string;
-    disabled: boolean;
     kind: WorksheetKind;
     locale: Locale;
     ui: IslandStrings;
-    /** Called with the message on failure, `undefined` on a new attempt. */
-    onFailure: (message: string | undefined) => void;
+    /** Called with the message on failure, `undefined` on a new attempt,
+     * and the URL it was for (a late failure may belong to an old config). */
+    onFailure: (message: string | undefined, url: string) => void;
 }) {
     const [busy, setBusy] = useState(false);
 
     const onPrint = async () => {
-        if (disabled || busy) return;
+        if (busy) return;
         window.umami?.track("print", { kind, locale });
-        onFailure(undefined);
+        onFailure(undefined, pdfUrl);
         // iOS: open the tab now, inside the tap.
         const tab = isIOS() ? window.open("", "_blank") : null;
         setBusy(true);
@@ -62,7 +60,7 @@ export function PrintButton({
         setBusy(false);
         if (!file.ok) {
             tab?.close();
-            onFailure(file.message);
+            onFailure(file.message, pdfUrl);
             return;
         }
         const src = URL.createObjectURL(file.blob);
@@ -107,7 +105,7 @@ export function PrintButton({
             variant="outline"
             className="w-full"
             onClick={onPrint}
-            disabled={disabled || busy}
+            disabled={busy}
         >
             <Printer className="size-4" /> {ui.print}
         </Button>

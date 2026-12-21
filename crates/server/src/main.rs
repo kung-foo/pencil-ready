@@ -2570,21 +2570,36 @@ fn worksheet_image_target(file: &str, query: Option<&str>) -> Option<String> {
     let mut pairs: Vec<&str> = query
         .unwrap_or("")
         .split('&')
-        .filter(|kv| !kv.is_empty() && *kv != "format" && !kv.starts_with("format="))
+        .filter(|kv| {
+            !kv.is_empty() && decode_pair(kv).is_none_or(|(k, _)| k != "format")
+        })
         .collect();
     let format = format!("format={ext}");
     pairs.push(&format);
     Some(format!("/api/worksheets/{kind}?{}", pairs.join("&")))
 }
 
+/// One `key=value` query pair, percent-decoded the way the API's typed
+/// extractors decode it (so `f%6Frmat` is `format`). `None` if it
+/// doesn't parse; the API then rejects the request on its own.
+fn decode_pair(kv: &str) -> Option<(String, String)> {
+    let uri: axum::http::Uri = format!("/?{kv}").parse().ok()?;
+    Query::<Vec<(String, String)>>::try_from_uri(&uri)
+        .ok()?
+        .0
+        .into_iter()
+        .next()
+}
+
 /// Whether `query` pins the worksheet with a non-empty `seed`. Without
 /// one the server draws a fresh worksheet per request, so the same URL
 /// must not be cached.
 fn query_has_seed(query: Option<&str>) -> bool {
-    query.unwrap_or("").split('&').any(|kv| {
-        kv.strip_prefix("seed=")
-            .is_some_and(|v| !v.is_empty())
-    })
+    query
+        .unwrap_or("")
+        .split('&')
+        .filter_map(decode_pair)
+        .any(|(k, v)| k == "seed" && !v.is_empty())
 }
 
 /// GET /images/worksheets/{kind}.{png,svg}?… — the worksheet API under an
@@ -2943,6 +2958,11 @@ mod tests {
             worksheet_image_target("add.svg", Some("formatting=1")).as_deref(),
             Some("/api/worksheets/add?formatting=1&format=svg")
         );
+        // A percent-encoded `format` key is still a `format` key.
+        assert_eq!(
+            worksheet_image_target("add.svg", Some("f%6Frmat=pdf&seed=3")).as_deref(),
+            Some("/api/worksheets/add?seed=3&format=svg")
+        );
         for bad in ["add.pdf", "add", ".svg", "Add.svg", "a/b.svg", "add..svg", "add.svg.svg"] {
             assert_eq!(worksheet_image_target(bad, None), None, "{bad}");
         }
@@ -2954,6 +2974,7 @@ mod tests {
         assert!(query_has_seed(Some("digits=2,2&seed=0")));
         assert!(!query_has_seed(Some("seed=")));
         assert!(!query_has_seed(Some("seeds=4")));
+        assert!(query_has_seed(Some("se%65d=4")));
         assert!(!query_has_seed(None));
     }
 

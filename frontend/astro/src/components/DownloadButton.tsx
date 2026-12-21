@@ -10,12 +10,10 @@ import type { Locale } from "@/i18n/locales";
  * Fetch the worksheet in the chosen format on click, check it, then save
  * it under the server's filename. A failed render reports its message
  * through `onFailure` instead of saving a file that holds the error
- * text. Disabled while the preview shows an error, since the same config
- * would fail here too.
+ * text.
  */
 export function DownloadButton({
     url,
-    disabled,
     kind,
     format,
     locale,
@@ -23,25 +21,25 @@ export function DownloadButton({
     onFailure,
 }: {
     url: string;
-    disabled: boolean;
     kind: WorksheetKind;
     format: Format;
     locale: Locale;
     ui: IslandStrings;
-    /** Called with the message on failure, `undefined` on a new attempt. */
-    onFailure: (message: string | undefined) => void;
+    /** Called with the message on failure, `undefined` on a new attempt,
+     * and the URL it was for (a late failure may belong to an old config). */
+    onFailure: (message: string | undefined, url: string) => void;
 }) {
     const [busy, setBusy] = useState(false);
 
     const onClick = async () => {
         if (busy) return;
         window.umami?.track("download", { kind, format, locale });
-        onFailure(undefined);
+        onFailure(undefined, url);
         setBusy(true);
         const file = await fetchWorksheet(url, ui);
         setBusy(false);
         if (!file.ok) {
-            onFailure(file.message);
+            onFailure(file.message, url);
             return;
         }
         const href = URL.createObjectURL(file.blob);
@@ -59,7 +57,7 @@ export function DownloadButton({
         <Button
             type="button"
             className="w-full"
-            disabled={disabled || busy}
+            disabled={busy}
             onClick={onClick}
         >
             <Download className="size-4" /> {busy ? ui.preparing : ui.download}

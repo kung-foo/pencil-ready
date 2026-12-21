@@ -88,7 +88,7 @@ function Body({
                 Keyed by URL so a late load event can't mark a newer config
                 as shown. */}
             <Sheet
-                key={images.svg}
+                key={`${images.svg}#${state.attempt}`}
                 images={images}
                 alt={alt}
                 onLoad={state.onLoad}
