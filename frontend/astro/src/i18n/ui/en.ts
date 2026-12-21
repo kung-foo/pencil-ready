@@ -22,7 +22,7 @@ export const en = {
         notFoundTitle: "Not found — Pencil Ready",
         notFoundDescription:
             "The page you're looking for doesn't exist. Head back to the worksheets.",
-        worksheetTitle: "{title} — Pencil Ready",
+        worksheetTitle: "{title} — free math worksheet generator | Pencil Ready",
     },
     nav: {
         about: "About",
