@@ -2070,6 +2070,7 @@ dependencies = [
  "anyhow",
  "axum",
  "clap",
+ "crc32fast",
  "pencil-ready-core",
  "reqwest",
  "serde",

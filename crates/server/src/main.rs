@@ -9,6 +9,8 @@
 //! so the OpenAPI spec at /openapi.json stays in sync with the code.
 //! Swagger UI at /docs.
 
+mod png_xmp;
+
 use std::io::IsTerminal;
 use std::net::IpAddr;
 use std::path::PathBuf;
@@ -937,6 +939,11 @@ fn render(
     if state.force_debug {
         params.debug = true;
     }
+    // Pin the seed here rather than letting the generator draw one, so
+    // the response can name it (`X-Worksheet-Seed`, the PNG's XMP, the
+    // filename) and the same worksheet can be asked for again. Six
+    // digits, like the frontend's seeds.
+    let seed = *params.seed.get_or_insert_with(random_seed);
 
     let start = Instant::now();
     let result = generate(&params, format, &state.root, &state.fonts);
@@ -974,6 +981,7 @@ fn render(
                 [
                     (header::CONTENT_TYPE, ct.to_string()),
                     (header::CONTENT_DISPOSITION, disposition),
+                    (SEED_HEADER, seed.to_string()),
                 ],
                 ws.bytes,
             )
@@ -2550,6 +2558,57 @@ struct ApiDoc;
 // Worksheet images
 // ---------------------------------------------------------------------------
 
+/// The seed a worksheet response was drawn with, always set (see
+/// `render`); `png_metadata` writes it into the PNG.
+const SEED_HEADER: header::HeaderName = header::HeaderName::from_static("x-worksheet-seed");
+
+/// A six-digit seed for a request that didn't bring one. From std's
+/// per-instance hasher keys, like `Rng::from_seed`, so generators keep
+/// drawing only from `crate::rng`.
+fn random_seed() -> u64 {
+    use std::hash::{BuildHasher, Hasher};
+    std::collections::hash_map::RandomState::new()
+        .build_hasher()
+        .finish()
+        % 1_000_000
+}
+
+/// Middleware on the API router (and so on the `/images` alias, which
+/// runs through it): embed XMP metadata in every successful PNG —
+/// creator, credit, copyright and license for Google Images, plus the
+/// seed and a source URL without the student's name. See `png_xmp`.
+async fn png_metadata(req: Request, next: Next) -> Response {
+    let path = req.uri().path().to_owned();
+    let query = req.uri().query().map(str::to_owned);
+    let response = next.run(req).await;
+
+    let is_png = response.status().is_success()
+        && response
+            .headers()
+            .get(header::CONTENT_TYPE)
+            .is_some_and(|v| v == "image/png");
+    let seed = response
+        .headers()
+        .get(&SEED_HEADER)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.parse::<u64>().ok());
+    let (true, Some(seed)) = (is_png, seed) else {
+        return response;
+    };
+    let Some(source) = png_xmp::source_url(&path, query.as_deref(), seed) else {
+        return response;
+    };
+
+    let (mut parts, body) = response.into_parts();
+    let Ok(bytes) = axum::body::to_bytes(body, usize::MAX).await else {
+        return (StatusCode::INTERNAL_SERVER_ERROR, "render failed\n").into_response();
+    };
+    let out = png_xmp::with_xmp(&bytes, &png_xmp::xmp_packet(&source, seed))
+        .unwrap_or_else(|| bytes.to_vec());
+    parts.headers.remove(header::CONTENT_LENGTH);
+    Response::from_parts(parts, Body::from(out))
+}
+
 /// Map `/images/worksheets/{kind}.{png,svg}?{query}` to the API request it
 /// stands for: `/api/worksheets/{kind}?{query}&format={ext}`. Any `format`
 /// in the query is dropped (the extension decides it; a second `format`
@@ -2781,6 +2840,7 @@ async fn main() {
     let (api_router, api) = api_routes()
         .with_state(state.clone())
         .split_for_parts();
+    let api_router = api_router.layer(middleware::from_fn(png_metadata));
 
     // SwaggerUi::url("/openapi.json", api) both serves the spec at that
     // path and points the UI at it — no separate route needed.
@@ -3036,6 +3096,33 @@ mod tests {
         let not_found = image(&api, "Add.svg", "seed=1").await;
         assert_eq!(not_found.status(), StatusCode::NOT_FOUND);
         assert_eq!(cache(&not_found).as_deref(), Some("no-store"));
+
+        // PNGs carry XMP: seed, a source URL without the student's name,
+        // and the IPTC credit. An unseeded request gets a seed pinned and
+        // named in the header, the XMP and the filename.
+        let api = api.layer(middleware::from_fn(png_metadata));
+        let png = get(&api, "/api/worksheets/add?format=png&seed=5&student_name=Ada%20L").await;
+        let xmp = String::from_utf8_lossy(&body(png).await).into_owned();
+        assert!(xmp.contains(
+            r#"dc:source="https://pencilready.com/images/worksheets/add.png?seed=5""#
+        ));
+        assert!(xmp.contains(r#"pr:Seed="5""#) && xmp.contains("Pencil Ready"));
+        assert!(!xmp.contains("Ada"));
+
+        let unseeded = get(&api, "/api/worksheets/add?format=png").await;
+        let seed = unseeded.headers()[&SEED_HEADER].to_str().unwrap().to_string();
+        let disposition = unseeded.headers()[header::CONTENT_DISPOSITION]
+            .to_str()
+            .unwrap()
+            .to_string();
+        assert!(seed.parse::<u64>().unwrap() < 1_000_000);
+        assert!(disposition.contains(&format!("-seed{seed}.png")));
+        let xmp = String::from_utf8_lossy(&body(unseeded).await).into_owned();
+        assert!(xmp.contains(&format!(r#"pr:Seed="{seed}""#)));
+
+        // Other formats pass through untouched.
+        let svg = body(get(&api, "/api/worksheets/add?format=svg&seed=5").await).await;
+        assert!(!String::from_utf8_lossy(&svg).contains("xmpmeta"));
     }
 
     mod paper_fit {

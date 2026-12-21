@@ -47,6 +47,15 @@ Cargo workspace at the repo root with four crates under `crates/`:
   through the API router, so params, validation and errors match.
   `Cache-Control: public, max-age=86400` when the query carries a
   `seed` (deterministic), `no-store` without one and on errors.
+- Every worksheet response is seeded: a request without `seed` gets a
+  six-digit one picked by the server, named in `X-Worksheet-Seed` and
+  the filename. Every PNG (API and image route) carries an XMP packet
+  (`crates/server/src/png_xmp.rs`): IPTC creator and credit line
+  "Pencil Ready", copyright notice "© Pencil Ready, CC BY 4.0", web
+  statement of rights (the CC BY 4.0 URL) and licensor URL, which Google
+  Images shows under "About this image"; plus `pr:Seed` and `dc:source`,
+  the `/images/worksheets/<kind>.png` URL that regenerates it — always
+  seeded, and without `student_name`, `share_url`, `qr` or `format`.
 - `GET /openapi.json` — OpenAPI spec generated from the typed params.
 - `GET /docs` — embedded Swagger UI.
 - `--framework`-less static serving: when
