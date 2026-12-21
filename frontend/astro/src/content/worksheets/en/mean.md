@@ -1,5 +1,6 @@
 ---
 title: "Mean"
+published: 2026-12-21
 summary: "Find the mean of a set of numbers — add them up, then divide by how many there are."
 prerequisites:
   - "Column addition with carrying, for three or four numbers at a time."

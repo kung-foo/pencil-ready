@@ -1,5 +1,6 @@
 ---
 title: "Fractions, decimals and percents"
+published: 2026-12-21
 summary: "Write one number three ways: as a fraction, a decimal and a percent, with one of them given."
 prerequisites:
   - "Place value to hundredths (and thousandths for the top level)."

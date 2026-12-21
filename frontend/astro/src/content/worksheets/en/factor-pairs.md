@@ -1,5 +1,6 @@
 ---
 title: "Factor pairs"
+published: 2026-12-21
 summary: "Find every factor of a number as pairs that multiply to make it, trying 1, 2, 3 and up until the pairs meet."
 prerequisites:
   - "Times-table fluency."

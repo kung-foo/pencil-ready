@@ -1,5 +1,6 @@
 ---
 title: "Decimal multiplication"
+published: 2026-12-21
 summary: "Multiply a decimal by a whole number or by another decimal, then place the point."
 prerequisites:
   - "Single-digit times tables."

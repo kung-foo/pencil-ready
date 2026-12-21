@@ -1,5 +1,6 @@
 ---
 title: "Greatest common factor"
+published: 2026-12-21
 summary: "Find the greatest common factor of two numbers by listing each one's factors and circling the ones they share."
 prerequisites:
   - "Times-table fluency, for finding factors."

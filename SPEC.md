@@ -673,6 +673,33 @@ they're committed, and the worksheet page fails the build when one is
 missing. Rerun after changing a kind's layout, first-visit defaults or
 title.
 
+### Pinterest feed
+
+`/feeds/pinterest.xml` (`pages/feeds/pinterest.xml.ts`): RSS 2.0 that
+Pinterest auto-publishes from, to one board. pencilready.com is claimed
+(DNS TXT) by the Pencil Ready business account; Pinterest polls daily
+and creates at most 200 pins a day. English only for now; a Norwegian
+feed would be `/no/feeds/pinterest.xml` to its own board (pins have no
+language field, so boards keep languages apart).
+
+One item per kind, newest first, homepage section order within a day:
+title, summary, the page URL with
+`utm_source=pinterest&utm_medium=social&utm_campaign=worksheets&utm_content=<kind>`,
+the pin as `<enclosure>` and `<media:content>`, `guid`
+`pencilready:<locale>:<kind>`, and `pubDate` from `published` in the
+kind's content file.
+
+`published` is the day the kind entered the feed, set once and never
+changed, whatever later edits do: the feed can't update a pin (nor can
+the API change a pin's image), and a moved date or GUID risks a second
+pin. The first 29 kinds share the launch date. A new kind gets its own
+when it ships; the build fails without it.
+
+The island's first address-bar rewrite keeps `utm_*` from the landing
+URL: Umami loads after it (idle, after `load`) and reads them from the
+address bar. The next settings change drops them; the share URL and QR
+never carry them.
+
 To test what a crawler sees, build with `PENCIL_READY_SITE_ORIGIN` set
 to a public tunnel's origin (e.g. a Tailscale funnel): every absolute
 URL (canonical, `og:url`, both `og:image`s) then points at the tunnel

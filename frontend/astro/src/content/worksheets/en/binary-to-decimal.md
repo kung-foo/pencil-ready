@@ -1,5 +1,6 @@
 ---
 title: "Binary to decimal"
+published: 2026-12-21
 summary: "Convert binary numbers to decimal: multiply each digit by its power of 2, then add the values."
 prerequisites:
   - "Powers of 2 up to $2⁷ = 128$, or the place-value row to look them up."

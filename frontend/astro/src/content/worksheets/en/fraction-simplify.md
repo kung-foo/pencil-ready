@@ -1,5 +1,6 @@
 ---
 title: "Fraction simplification"
+published: 2026-12-21
 summary: "Rewrite each fraction in its simplest form — reduce it, convert it, or leave it alone."
 prerequisites:
   - "Reading a fraction as a numerator over a denominator."

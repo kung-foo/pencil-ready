@@ -1,5 +1,6 @@
 ---
 title: "Subtraction"
+published: 2026-12-21
 summary: "Subtract the smaller number from the larger, borrowing when a digit is too small."
 prerequisites:
   - "Column addition with carrying."

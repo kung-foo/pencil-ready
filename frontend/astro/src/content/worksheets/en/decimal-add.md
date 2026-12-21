@@ -1,5 +1,6 @@
 ---
 title: "Decimal addition"
+published: 2026-12-21
 summary: "Add decimal numbers in columns, lining up the decimal points."
 prerequisites:
   - "Whole-number column addition with carrying."

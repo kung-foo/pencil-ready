@@ -1,5 +1,6 @@
 ---
 title: "Multiplication drill"
+published: 2026-12-21
 summary: "Drill a chosen times table horizontally, one fact per line, for fast recall."
 prerequisites:
   - "Multiplication as repeated addition."
