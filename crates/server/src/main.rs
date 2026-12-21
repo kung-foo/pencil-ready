@@ -9,7 +9,7 @@
 //! so the OpenAPI spec at /openapi.json stays in sync with the code.
 //! Swagger UI at /docs.
 
-mod png_xmp;
+mod xmp;
 
 use std::io::IsTerminal;
 use std::net::IpAddr;
@@ -2559,7 +2559,7 @@ struct ApiDoc;
 // ---------------------------------------------------------------------------
 
 /// The seed a worksheet response was drawn with, always set (see
-/// `render`); `png_metadata` writes it into the PNG.
+/// `render`); `image_metadata` writes it into PNGs and SVGs.
 const SEED_HEADER: header::HeaderName = header::HeaderName::from_static("x-worksheet-seed");
 
 /// A six-digit seed for a request that didn't bring one. From std's
@@ -2574,28 +2574,35 @@ fn random_seed() -> u64 {
 }
 
 /// Middleware on the API router (and so on the `/images` alias, which
-/// runs through it): embed XMP metadata in every successful PNG —
+/// runs through it): embed XMP metadata in every successful PNG and SVG —
 /// creator, credit, copyright and license for Google Images, plus the
-/// seed and a source URL without the student's name. See `png_xmp`.
-async fn png_metadata(req: Request, next: Next) -> Response {
+/// seed and a source URL without the student's name. See `xmp`.
+async fn image_metadata(req: Request, next: Next) -> Response {
     let path = req.uri().path().to_owned();
     let query = req.uri().query().map(str::to_owned);
     let response = next.run(req).await;
 
-    let is_png = response.status().is_success()
-        && response
-            .headers()
-            .get(header::CONTENT_TYPE)
-            .is_some_and(|v| v == "image/png");
+    if !response.status().is_success() {
+        return response;
+    }
+    let content_type = response
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok());
+    let ext = match content_type {
+        Some("image/png") => "png",
+        Some("image/svg+xml") => "svg",
+        _ => return response,
+    };
     let seed = response
         .headers()
         .get(&SEED_HEADER)
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.parse::<u64>().ok());
-    let (true, Some(seed)) = (is_png, seed) else {
+    let Some(seed) = seed else {
         return response;
     };
-    let Some(source) = png_xmp::source_url(&path, query.as_deref(), seed) else {
+    let Some(source) = xmp::source_url(&path, query.as_deref(), seed, ext) else {
         return response;
     };
 
@@ -2603,10 +2610,13 @@ async fn png_metadata(req: Request, next: Next) -> Response {
     let Ok(bytes) = axum::body::to_bytes(body, usize::MAX).await else {
         return (StatusCode::INTERNAL_SERVER_ERROR, "render failed\n").into_response();
     };
-    let out = png_xmp::with_xmp(&bytes, &png_xmp::xmp_packet(&source, seed))
-        .unwrap_or_else(|| bytes.to_vec());
+    let packet = xmp::xmp_packet(&source, seed);
+    let tagged = match ext {
+        "png" => xmp::png_with_xmp(&bytes, &packet),
+        _ => xmp::svg_with_xmp(&bytes, &packet),
+    };
     parts.headers.remove(header::CONTENT_LENGTH);
-    Response::from_parts(parts, Body::from(out))
+    Response::from_parts(parts, Body::from(tagged.unwrap_or_else(|| bytes.to_vec())))
 }
 
 /// Map `/images/worksheets/{kind}.{png,svg}?{query}` to the API request it
@@ -2840,7 +2850,7 @@ async fn main() {
     let (api_router, api) = api_routes()
         .with_state(state.clone())
         .split_for_parts();
-    let api_router = api_router.layer(middleware::from_fn(png_metadata));
+    let api_router = api_router.layer(middleware::from_fn(image_metadata));
 
     // SwaggerUi::url("/openapi.json", api) both serves the spec at that
     // path and points the UI at it — no separate route needed.
@@ -3100,7 +3110,7 @@ mod tests {
         // PNGs carry XMP: seed, a source URL without the student's name,
         // and the IPTC credit. An unseeded request gets a seed pinned and
         // named in the header, the XMP and the filename.
-        let api = api.layer(middleware::from_fn(png_metadata));
+        let api = api.layer(middleware::from_fn(image_metadata));
         let png = get(&api, "/api/worksheets/add?format=png&seed=5&student_name=Ada%20L").await;
         let xmp = String::from_utf8_lossy(&body(png).await).into_owned();
         assert!(xmp.contains(
@@ -3120,9 +3130,18 @@ mod tests {
         let xmp = String::from_utf8_lossy(&body(unseeded).await).into_owned();
         assert!(xmp.contains(&format!(r#"pr:Seed="{seed}""#)));
 
-        // Other formats pass through untouched.
-        let svg = body(get(&api, "/api/worksheets/add?format=svg&seed=5").await).await;
-        assert!(!String::from_utf8_lossy(&svg).contains("xmpmeta"));
+        // SVGs carry the same packet in <metadata>, sourced to the .svg
+        // route; PDFs pass through untouched (typst writes its own XMP
+        // there, so look for ours).
+        let svg = body(get(&api, "/api/worksheets/add?format=svg&seed=5&student_name=Ada").await).await;
+        let svg = String::from_utf8_lossy(&svg).into_owned();
+        assert!(svg.contains("<metadata><?xpacket"));
+        assert!(svg.contains(
+            r#"dc:source="https://pencilready.com/images/worksheets/add.svg?seed=5""#
+        ));
+        assert!(!svg.contains("Ada"));
+        let pdf = body(get(&api, "/api/worksheets/add?format=pdf&seed=5").await).await;
+        assert!(!String::from_utf8_lossy(&pdf).contains("pr:Seed"));
     }
 
     mod paper_fit {

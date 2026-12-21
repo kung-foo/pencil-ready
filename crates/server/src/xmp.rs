@@ -1,13 +1,14 @@
-//! XMP metadata for worksheet PNGs.
+//! XMP metadata for worksheet images (PNG and SVG).
 //!
 //! Google Images shows an image's creator, credit line, copyright notice
 //! and license ("About this image") from IPTC fields embedded in the
-//! file, which a PNG carries as an XMP packet in an `iTXt` chunk. The
-//! preview Google indexes is the live `<img>` with a per-render seed, so
-//! the metadata has to travel inside every PNG the server renders rather
-//! than in the page's structured data (which would need the exact URL).
+//! file. A PNG carries them as an XMP packet in an `iTXt` chunk; an SVG
+//! in its `<metadata>` element. The preview Google indexes is the live
+//! `<img>` with a per-render seed, so the metadata has to travel inside
+//! every image the server renders rather than in the page's structured
+//! data (which would need the exact URL).
 //!
-//! Besides the IPTC fields, each PNG records how to regenerate it: the
+//! Besides the IPTC fields, each image records how to regenerate it: the
 //! seed (`pr:Seed`) and a clean source URL (`dc:source`) — the image
 //! route with the request's parameters, always seeded, and without the
 //! student's name or the QR share link.
@@ -18,15 +19,15 @@ const ORIGIN: &str = "https://pencilready.com";
 
 /// Query keys left out of the source URL: the student's name (personal
 /// data), the QR code's share link and its switch (a self-link that can
-/// carry arbitrary text), and `format` (the `.png` path implies it).
+/// carry arbitrary text), and `format` (the path's extension implies it).
 const DROPPED_KEYS: &[&str] = &["student_name", "share_url", "qr", "format"];
 
-/// The URL that regenerates this PNG:
-/// `https://pencilready.com/images/worksheets/{kind}.png?{query}` for a
-/// request to `/api/worksheets/{kind}?{query}`, minus `DROPPED_KEYS`,
+/// The URL that regenerates this image:
+/// `https://pencilready.com/images/worksheets/{kind}.{ext}?{query}` for
+/// a request to `/api/worksheets/{kind}?{query}`, minus `DROPPED_KEYS`,
 /// with `seed` added when the request had none. `None` for any other
 /// path.
-pub fn source_url(path: &str, query: Option<&str>, seed: u64) -> Option<String> {
+pub fn source_url(path: &str, query: Option<&str>, seed: u64, ext: &str) -> Option<String> {
     let kind = path.strip_prefix("/api/worksheets/")?;
     if kind.is_empty() || kind.contains('/') {
         return None;
@@ -47,7 +48,7 @@ pub fn source_url(path: &str, query: Option<&str>, seed: u64) -> Option<String> 
     }
     let query = pairs.join("&");
     let sep = if query.is_empty() { "" } else { "?" };
-    Some(format!("{ORIGIN}/images/worksheets/{kind}.png{sep}{query}"))
+    Some(format!("{ORIGIN}/images/worksheets/{kind}.{ext}{sep}{query}"))
 }
 
 fn xml_escape(s: &str) -> String {
@@ -92,7 +93,7 @@ const PNG_SIGNATURE: &[u8] = b"\x89PNG\r\n\x1a\n";
 /// Insert `xmp` as an `iTXt` chunk (keyword `XML:com.adobe.xmp`,
 /// uncompressed) right after `IHDR`. `None` if `png` isn't a PNG that
 /// starts with an `IHDR` chunk; the caller then serves it unchanged.
-pub fn with_xmp(png: &[u8], xmp: &str) -> Option<Vec<u8>> {
+pub fn png_with_xmp(png: &[u8], xmp: &str) -> Option<Vec<u8>> {
     let after_sig = png.strip_prefix(PNG_SIGNATURE)?;
     let ihdr_len = u32::from_be_bytes(after_sig.get(0..4)?.try_into().ok()?) as usize;
     if after_sig.get(4..8)? != b"IHDR" {
@@ -127,6 +128,25 @@ pub fn with_xmp(png: &[u8], xmp: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
+/// Insert `xmp` in a `<metadata>` element as the first child of the root
+/// `<svg>` (SVG's place for RDF/XMP). `None` if `svg` has no root `<svg …>`
+/// start tag; the caller then serves it unchanged.
+pub fn svg_with_xmp(svg: &[u8], xmp: &str) -> Option<Vec<u8>> {
+    let text = std::str::from_utf8(svg).ok()?;
+    let root = text.find("<svg")?;
+    let open_end = root + text[root..].find('>')? + 1;
+    if text[..open_end].ends_with("/>") {
+        return None; // an empty `<svg/>`: nothing to put metadata in
+    }
+    let mut out = String::with_capacity(text.len() + xmp.len() + 24);
+    out.push_str(&text[..open_end]);
+    out.push_str("<metadata>");
+    out.push_str(xmp);
+    out.push_str("</metadata>");
+    out.push_str(&text[open_end..]);
+    Some(out.into_bytes())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -138,25 +158,26 @@ mod tests {
                 "/api/worksheets/add",
                 Some("seed=42&digits=2%2C2&student_name=Ada&qr=true&share_url=https%3A%2F%2Fpencilready.com%2F&format=png"),
                 42,
+                "png",
             )
             .as_deref(),
             Some("https://pencilready.com/images/worksheets/add.png?seed=42&digits=2%2C2")
         );
         // Unseeded request: the resolved seed is added.
         assert_eq!(
-            source_url("/api/worksheets/mean", Some("locale=no&format=png"), 7).as_deref(),
-            Some("https://pencilready.com/images/worksheets/mean.png?seed=7&locale=no")
+            source_url("/api/worksheets/mean", Some("locale=no&format=svg"), 7, "svg").as_deref(),
+            Some("https://pencilready.com/images/worksheets/mean.svg?seed=7&locale=no")
         );
         assert_eq!(
-            source_url("/api/worksheets/mean", None, 7).as_deref(),
+            source_url("/api/worksheets/mean", None, 7, "png").as_deref(),
             Some("https://pencilready.com/images/worksheets/mean.png?seed=7")
         );
         // Encoded keys are matched decoded: the name can't sneak through.
         assert_eq!(
-            source_url("/api/worksheets/add", Some("seed=1&student%5Fname=Ada"), 1).as_deref(),
+            source_url("/api/worksheets/add", Some("seed=1&student%5Fname=Ada"), 1, "png").as_deref(),
             Some("https://pencilready.com/images/worksheets/add.png?seed=1")
         );
-        assert_eq!(source_url("/openapi.json", None, 1), None);
+        assert_eq!(source_url("/openapi.json", None, 1, "png"), None);
     }
 
     #[test]
@@ -178,7 +199,7 @@ mod tests {
         png.extend_from_slice(b"IEND");
         png.extend_from_slice(&[0; 4]);
 
-        let out = with_xmp(&png, "<x/>").unwrap();
+        let out = png_with_xmp(&png, "<x/>").unwrap();
         let chunk = &out[33..];
         let len = u32::from_be_bytes(chunk[0..4].try_into().unwrap()) as usize;
         assert_eq!(&chunk[4..8], b"iTXt");
@@ -186,6 +207,18 @@ mod tests {
         // Everything after the new chunk is the original tail, unchanged.
         assert_eq!(&chunk[8 + len + 4..], &png[33..]);
 
-        assert_eq!(with_xmp(b"not a png", "<x/>"), None);
+        assert_eq!(png_with_xmp(b"not a png", "<x/>"), None);
+    }
+
+    #[test]
+    fn svg_with_xmp_puts_metadata_first_in_the_root() {
+        let svg = br#"<?xml version="1.0"?><svg viewBox="0 0 1 1" xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>"#;
+        let out = String::from_utf8(svg_with_xmp(svg, "<x/>").unwrap()).unwrap();
+        assert_eq!(
+            out,
+            r#"<?xml version="1.0"?><svg viewBox="0 0 1 1" xmlns="http://www.w3.org/2000/svg"><metadata><x/></metadata><path d="M0 0"/></svg>"#
+        );
+        assert_eq!(svg_with_xmp(b"<svg/>", "<x/>"), None);
+        assert_eq!(svg_with_xmp(b"<html></html>", "<x/>"), None);
     }
 }
