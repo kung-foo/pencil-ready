@@ -1,5 +1,6 @@
 ---
 title: "Angles on a straight line"
+published: 2026-12-21
 summary: "Find the missing angle on a straight line: the angles add up to 180°, so subtract the ones you know from 180°."
 prerequisites:
   - "Column addition and subtraction with three-digit numbers, including borrowing."

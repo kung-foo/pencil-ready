@@ -1,5 +1,6 @@
 ---
 title: "Order of operations"
+published: 2026-12-21
 summary: "Evaluate expressions mixing `+`, `−`, `×`, and `÷`, with parentheses overriding the usual order."
 prerequisites:
   - "Single-digit addition, subtraction, multiplication, and division."

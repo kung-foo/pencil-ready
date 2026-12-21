@@ -1,5 +1,6 @@
 ---
 title: "Powers"
+published: 2026-12-21
 summary: "Write each power out as repeated multiplication, then multiply: $3⁴ = 3 × 3 × 3 × 3$."
 prerequisites:
   - "Multiplication tables up to $10 × 10$, from memory."

@@ -1,5 +1,6 @@
 ---
 title: "Addition"
+published: 2026-12-21
 summary: "Add whole numbers in columns, carrying when a column sums past 9."
 prerequisites:
   - "Counting reliably to at least 20."

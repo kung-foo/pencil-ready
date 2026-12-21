@@ -1,5 +1,6 @@
 ---
 title: "Two-step equations"
+published: 2026-12-21
 summary: "Solve $ax + b = c$ for $x$, undoing the constant first and then the coefficient."
 prerequisites:
   - "Arithmetic facts for addition, subtraction, multiplication, and division."

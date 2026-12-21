@@ -1,5 +1,6 @@
 ---
 title: "Decimal subtraction"
+published: 2026-12-21
 summary: "Subtract decimal numbers in columns, lining up the decimal points."
 prerequisites:
   - "Whole-number column subtraction with borrowing."

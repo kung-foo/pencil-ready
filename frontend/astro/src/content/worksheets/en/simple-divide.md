@@ -1,5 +1,6 @@
 ---
 title: "Division"
+published: 2026-12-21
 summary: "Recall times tables in reverse — given a product and one factor, find the other."
 prerequisites:
   - "Multiplication facts to at least $10 × 10$."

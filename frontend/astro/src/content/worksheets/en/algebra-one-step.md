@@ -1,5 +1,6 @@
 ---
 title: "One-step equations"
+published: 2026-12-21
 summary: "Solve for $x$ in a single move, undoing one of `+`, `−`, `·`, or `÷`."
 prerequisites:
   - "Arithmetic facts for the operations in use."

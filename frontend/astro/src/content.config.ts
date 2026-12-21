@@ -54,6 +54,14 @@ const worksheets = defineCollection({
         prerequisites: z.array(z.string().min(1)).length(3),
         /** What mastery of this worksheet gives them. */
         learning: z.array(z.string().min(1)).length(3),
+        /**
+         * When the kind entered this language's Pinterest feed: the
+         * item's `pubDate`. Set once, never changed by later edits
+         * (pins can't be updated, and a moved date risks a duplicate
+         * pin). Required for every kind in a language that has a feed
+         * (`pages/feeds/pinterest.xml.ts` fails the build without it).
+         */
+        published: z.coerce.date().optional(),
     }),
 });
 

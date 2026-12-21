@@ -1,5 +1,6 @@
 ---
 title: "Division drill"
+published: 2026-12-21
 summary: "Drill the times tables in reverse, one division fact per line."
 prerequisites:
   - "Multiplication drill fluency for the same tables."

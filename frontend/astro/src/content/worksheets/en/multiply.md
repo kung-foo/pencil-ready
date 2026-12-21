@@ -1,5 +1,6 @@
 ---
 title: "Multiplication"
+published: 2026-12-21
 summary: "Multiply multi-digit numbers with partial products, one row per digit of the multiplier."
 prerequisites:
   - "Single-digit times tables, 0–10 at minimum."

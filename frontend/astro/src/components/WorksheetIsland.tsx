@@ -86,8 +86,16 @@ export function WorksheetIsland({
     // the URL the user copies/shares matches the worksheet they're seeing.
     useEffect(() => {
         if (typeof window === "undefined") return;
-        const qs = configToSearchParams(cfg).toString();
-        syncUrl(pagePath(kind, qs));
+        const qs = configToSearchParams(cfg);
+        // Keep the landing URL's `utm_*` tags on this first rewrite: Umami
+        // loads after it (on idle, after `load`) and reads them from the
+        // address bar, so dropping them here loses the attribution of a
+        // Pinterest feed link. The next settings change rebuilds the URL
+        // without them; the share URL and QR never carry them.
+        for (const [k, v] of new URLSearchParams(window.location.search)) {
+            if (k.startsWith("utm_")) qs.append(k, v);
+        }
+        syncUrl(pagePath(kind, qs.toString()));
         // Intentionally empty deps — only run once after mount. Subsequent
         // updates flow through `onChange` below.
         // eslint-disable-next-line react-hooks/exhaustive-deps

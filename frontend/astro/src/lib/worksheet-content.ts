@@ -21,6 +21,8 @@ export type WorksheetInfo = {
     prerequisites: string[];
     /** Skills gained with mastery of this worksheet. */
     learning: string[];
+    /** When the kind entered this language's Pinterest feed (`content.config.ts`). */
+    published?: Date;
 };
 
 type AllInfo = Record<Locale, Record<WorksheetKind, WorksheetInfo>>;

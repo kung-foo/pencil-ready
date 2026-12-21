@@ -1,5 +1,6 @@
 ---
 title: "Angles in a triangle"
+published: 2026-12-21
 summary: "Find the missing angle in a triangle: add the two angles you know, then subtract the sum from 180°."
 prerequisites:
   - "Column addition and subtraction with three-digit numbers."

@@ -1,5 +1,6 @@
 ---
 title: "Fraction multiplication"
+published: 2026-12-21
 summary: "Multiply a whole number by a proper fraction, with every answer a whole number."
 prerequisites:
   - "Multi-digit multiplication."

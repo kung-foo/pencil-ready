@@ -1,5 +1,6 @@
 ---
 title: "Equivalent fractions"
+published: 2026-12-21
 summary: "Fill in the missing number that makes two fractions equal, in any of the four slots."
 prerequisites:
   - "Reading a fraction as a numerator over a denominator."

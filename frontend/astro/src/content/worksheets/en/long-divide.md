@@ -1,5 +1,6 @@
 ---
 title: "Long division"
+published: 2026-12-21
 summary: "Divide larger numbers step by step with the divide, multiply, subtract, bring-down cycle."
 prerequisites:
   - "Simple division from the times tables."

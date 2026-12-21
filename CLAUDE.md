@@ -46,7 +46,8 @@ pencilready-logo-spec.md             — brand mark / pencil underline spec
 - When adding a worksheet type: generator in `crates/core/src/<name>.rs`,
   variant in `WorksheetType`, stories under `stories/<name>-*.typ`,
   help content in `frontend/astro/src/content/worksheets/<bcp47>/<kind>.md`
-  (every locale), Norwegian title + instructions in `crates/core/src/meta.rs`,
+  (every locale; the English file also needs `published:` with the ship
+  date, its Pinterest feed date — SPEC.md → Pinterest feed), Norwegian title + instructions in `crates/core/src/meta.rs`,
   catalog entry in `WORKSHEET_KINDS` in `frontend/astro/src/lib/api.ts`,
   server handler + params struct in `crates/server/src/main.rs`,
   link-preview cards and Pinterest pins via `make og-images KINDS=<kind>`
