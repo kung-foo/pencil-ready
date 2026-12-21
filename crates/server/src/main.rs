@@ -2610,7 +2610,8 @@ async fn image_metadata(req: Request, next: Next) -> Response {
     let Ok(bytes) = axum::body::to_bytes(body, usize::MAX).await else {
         return (StatusCode::INTERNAL_SERVER_ERROR, "render failed\n").into_response();
     };
-    let packet = xmp::xmp_packet(&source, seed);
+    let licensor = xmp::page_url(&path, query.as_deref()).unwrap_or_default();
+    let packet = xmp::xmp_packet(&source, seed, &licensor);
     let tagged = match ext {
         "png" => xmp::png_with_xmp(&bytes, &packet),
         _ => xmp::svg_with_xmp(&bytes, &packet),

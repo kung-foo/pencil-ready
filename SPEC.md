@@ -53,7 +53,8 @@ Cargo workspace at the repo root with four crates under `crates/`:
   packet (`crates/server/src/xmp.rs`; an `iTXt` chunk in PNGs, the
   root's first `<metadata>` in SVGs): IPTC creator and credit line
   "Pencil Ready", copyright notice "© Pencil Ready, CC BY 4.0", web
-  statement of rights (the CC BY 4.0 URL) and licensor URL, which Google
+  statement of rights (the CC BY 4.0 URL) and licensor URL (the
+  worksheet's page, `/no/` for `locale=no`), which Google
   Images shows under "About this image"; plus `pr:Seed` and `dc:source`,
   the `/images/worksheets/<kind>.{png,svg}` URL that regenerates it — always
   seeded, and without `student_name`, `share_url`, `qr` or `format`.

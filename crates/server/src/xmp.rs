@@ -28,10 +28,7 @@ const DROPPED_KEYS: &[&str] = &["student_name", "share_url", "qr", "format"];
 /// with `seed` added when the request had none. `None` for any other
 /// path.
 pub fn source_url(path: &str, query: Option<&str>, seed: u64, ext: &str) -> Option<String> {
-    let kind = path.strip_prefix("/api/worksheets/")?;
-    if kind.is_empty() || kind.contains('/') {
-        return None;
-    }
+    let kind = kind_of(path)?;
     let mut has_seed = false;
     let mut pairs: Vec<String> = Vec::new();
     for kv in query.unwrap_or("").split('&').filter(|kv| !kv.is_empty()) {
@@ -51,6 +48,32 @@ pub fn source_url(path: &str, query: Option<&str>, seed: u64, ext: &str) -> Opti
     Some(format!("{ORIGIN}/images/worksheets/{kind}.{ext}{sep}{query}"))
 }
 
+/// The worksheet's page on the site, for the licensor link (where Google
+/// Images sends someone who wants the image):
+/// `https://pencilready.com/{locale/}worksheets/{kind}/`. The API's
+/// `locale` value doubles as the site's path prefix for the non-default
+/// locales (`LOCALE_PREFIXES`: `no`); anything else is the root site.
+pub fn page_url(path: &str, query: Option<&str>) -> Option<String> {
+    let kind = kind_of(path)?;
+    let locale = query
+        .unwrap_or("")
+        .split('&')
+        .filter_map(crate::decode_pair)
+        .find(|(k, _)| k == "locale")
+        .map(|(_, v)| v);
+    let prefix = match locale {
+        Some(l) if crate::LOCALE_PREFIXES.contains(&l.as_str()) => format!("/{l}"),
+        _ => String::new(),
+    };
+    Some(format!("{ORIGIN}{prefix}/worksheets/{kind}/"))
+}
+
+/// `{kind}` of an `/api/worksheets/{kind}` path.
+fn kind_of(path: &str) -> Option<&str> {
+    let kind = path.strip_prefix("/api/worksheets/")?;
+    (!kind.is_empty() && !kind.contains('/')).then_some(kind)
+}
+
 fn xml_escape(s: &str) -> String {
     s.replace('&', "&amp;")
         .replace('<', "&lt;")
@@ -59,10 +82,11 @@ fn xml_escape(s: &str) -> String {
 }
 
 /// The XMP packet: IPTC creator, credit line, copyright notice, web
-/// statement of rights (the license) and licensor URL, plus the seed and
-/// source URL.
-pub fn xmp_packet(source: &str, seed: u64) -> String {
+/// statement of rights (the license) and licensor URL (the worksheet's
+/// page), plus the seed and source URL.
+pub fn xmp_packet(source: &str, seed: u64, licensor: &str) -> String {
     let source = xml_escape(source);
+    let licensor = xml_escape(licensor);
     format!(
         r#"<?xpacket begin="{bom}" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="adobe:ns:meta/">
@@ -79,7 +103,7 @@ pub fn xmp_packet(source: &str, seed: u64) -> String {
     pr:Seed="{seed}">
    <dc:creator><rdf:Seq><rdf:li>Pencil Ready</rdf:li></rdf:Seq></dc:creator>
    <dc:rights><rdf:Alt><rdf:li xml:lang="x-default">© Pencil Ready, CC BY 4.0</rdf:li></rdf:Alt></dc:rights>
-   <plus:Licensor><rdf:Seq><rdf:li rdf:parseType="Resource"><plus:LicensorURL>{ORIGIN}/</plus:LicensorURL></rdf:li></rdf:Seq></plus:Licensor>
+   <plus:Licensor><rdf:Seq><rdf:li rdf:parseType="Resource"><plus:LicensorURL>{licensor}</plus:LicensorURL></rdf:li></rdf:Seq></plus:Licensor>
   </rdf:Description>
  </rdf:RDF>
 </x:xmpmeta>
@@ -181,10 +205,35 @@ mod tests {
     }
 
     #[test]
+    fn page_url_follows_the_locale() {
+        assert_eq!(
+            page_url("/api/worksheets/add", Some("seed=1")).as_deref(),
+            Some("https://pencilready.com/worksheets/add/")
+        );
+        assert_eq!(
+            page_url("/api/worksheets/long-divide", Some("seed=1&locale=no")).as_deref(),
+            Some("https://pencilready.com/no/worksheets/long-divide/")
+        );
+        // `us` is the API's name for the root (English) site's notation.
+        assert_eq!(
+            page_url("/api/worksheets/add", Some("locale=us")).as_deref(),
+            Some("https://pencilready.com/worksheets/add/")
+        );
+        assert_eq!(page_url("/openapi.json", None), None);
+    }
+
+    #[test]
     fn xmp_escapes_the_source() {
-        let x = xmp_packet("https://pencilready.com/x.png?a=1&b=\"2\"", 5);
+        let x = xmp_packet(
+            "https://pencilready.com/x.png?a=1&b=\"2\"",
+            5,
+            "https://pencilready.com/worksheets/add/",
+        );
         assert!(x.contains(r#"dc:source="https://pencilready.com/x.png?a=1&amp;b=&quot;2&quot;""#));
         assert!(x.contains(r#"pr:Seed="5""#));
+        assert!(x.contains(
+            "<plus:LicensorURL>https://pencilready.com/worksheets/add/</plus:LicensorURL>"
+        ));
     }
 
     #[test]
