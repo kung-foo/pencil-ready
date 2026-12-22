@@ -417,7 +417,7 @@
             }
         },
         {
-            "note": "Bases 0-8, exponents 0-5: brings in x^0 = 1, 0^0 = 1, 0^y = 0 and answers up to 8^5 = 32768 (multi-digit multiplication practice). The generator puts at least one x^0 and one 1^y (y >= 2) on every sheet.",
+            "note": "Bases 0-8, exponents 0-5: brings in x^0 = 1 (x > 0), 0^y = 0 (y > 0) (0^0 is excluded) and answers up to 8^5 = 32768 (multi-digit multiplication practice). The generator puts at least one x^0 and one 1^y (y >= 2) on every sheet.",
             "params": {
                 "base": "0-8",
                 "exponent": "0-5"

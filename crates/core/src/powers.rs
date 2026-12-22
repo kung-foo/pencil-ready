@@ -6,7 +6,7 @@
 //! ```
 //!
 //! `b⁰` and `b¹` have nothing to write out, so they solve on one row
-//! (`5⁰ = 1`, `5¹ = 5`). `0⁰` is printed as 1, the school convention.
+//! (`5⁰ = 1`, `5¹ = 5`). `0⁰` is excluded.
 //!
 //! Problems are drawn from every `(base, exponent)` pair in the two
 //! ranges whose answer is at most [`MAX_ANSWER`], without repeats until
@@ -59,8 +59,11 @@ fn ranges(ws: &WorksheetType) -> (DigitRange, DigitRange) {
     }
 }
 
-/// `base^exponent`, or `None` past [`MAX_ANSWER`]. `0⁰` is 1.
+/// `base^exponent`, or `None` for `0⁰` or answers past [`MAX_ANSWER`].
 pub(crate) fn power(base: u32, exponent: u32) -> Option<u32> {
+    if base == 0 && exponent == 0 {
+        return None;
+    }
     let v = (base as u64).checked_pow(exponent)?;
     (v <= MAX_ANSWER).then_some(v as u32)
 }
@@ -268,10 +271,13 @@ mod tests {
     }
 
     #[test]
-    fn zero_to_the_zero_is_one() {
-        assert_eq!(power(0, 0), Some(1));
+    fn zero_to_the_zero_is_excluded() {
+        assert_eq!(power(0, 0), None);
         assert_eq!(power(0, 3), Some(0));
         assert_eq!(power(7, 0), Some(1));
+        assert!(
+            !candidates(DigitRange::new(0, 8), DigitRange::new(0, 5)).contains(&(0, 0))
+        );
     }
 
     #[test]
