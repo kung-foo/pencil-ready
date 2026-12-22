@@ -1,13 +1,12 @@
 ---
 title: "Multiplication"
 published: 2026-12-21
-summary: "Multiply multi-digit numbers with partial products, one row per digit of the multiplier."
+summary: "Multiply multi-digit numbers in columns, one partial product per digit."
 prerequisites:
-  - "Single-digit times tables, 0–10 at minimum."
+  - "Times tables from 0 to 10."
   - "Column addition with carrying."
-  - "Multiplication as repeated addition."
 learning:
-  - "Write one partial product per digit of the multiplier."
-  - "Shift each partial product one place left as you move up the multiplier."
-  - "Add the partial products to reach the final answer."
+  - "Write one partial product for each digit of the multiplier."
+  - "Shift each next partial product one place further left."
+  - "Add the partial products to get the final answer."
 ---

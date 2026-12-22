@@ -1,13 +1,13 @@
 ---
 title: "Mean"
 published: 2026-12-21
-summary: "Find the mean of a set of numbers — add them up, then divide by how many there are."
+summary: "Find the mean of a set of numbers by adding them and dividing by the count."
 prerequisites:
-  - "Column addition with carrying, for three or four numbers at a time."
+  - "Column addition with carrying for three or more numbers."
   - "Long division by a single-digit divisor."
-  - "Reading a decimal to one tenth, for the longest sets."
+  - "Decimal addition and division with tenths, for the longest sets."
 learning:
-  - "Work in order — total everything before dividing anything."
-  - "Divide by how many values there are, not by a number from the set."
-  - "Check the mean sits in the middle of the data, which catches most slips."
+  - "Add all values in a data set before dividing."
+  - "Divide the sum by how many values are in the set."
+  - "Check that the mean falls between the smallest and largest values."
 ---

@@ -46,6 +46,10 @@ const ALIASES_EN: ReadonlyArray<Alias> = [
     { phrase: "subtracting fractions", kind: "fraction-subtract" },
     { phrase: "fraction subtraction", kind: "fraction-subtract" },
     {
+        phrase: "fractions, decimals, and percents",
+        kind: "fraction-decimal-percent",
+    },
+    {
         phrase: "fractions, decimals and percents",
         kind: "fraction-decimal-percent",
     },
