@@ -6,5 +6,5 @@ prerequisites:
   - "Gangetabellen og enkel divisjon."
 learning:
   - "Utvide eller forkorte en brøk ved å gange eller dele teller og nevner med samme tall ulikt 0."
-  - "Finne faktoren mellom to brøker og fylle inn tallet som mangler i alle fire plassene."
+  - "Finne faktoren mellom to brøker og fylle inn tallet som mangler i hvilken som helst av de fire plassene."
 ---

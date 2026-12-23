@@ -54,7 +54,7 @@ export const en = {
         heading: "Printable math worksheets",
         intro: [
             "Master math the old-fashioned way: with handwritten drills. No need for an iPad or AI. Just print the problems you want to practice and pick up a pencil.",
-            "Pick a topic, set the level or options you want, and generate fresh problems every time you print.",
+            "Pick a topic, set the level or options you want, and generate as many fresh sheets as you need.",
         ],
         sections: {
             arithmetic: "Arithmetic",

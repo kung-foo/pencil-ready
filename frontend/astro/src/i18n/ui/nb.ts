@@ -45,7 +45,7 @@ export const nb: UiStrings = {
         heading: "Matteark til utskrift",
         intro: [
             "Lær matte på den gammeldagse måten: med blyant og papir. Du trenger verken iPad eller KI. Skriv ut oppgavene du vil øve på, og finn fram blyanten.",
-            "Velg et emne, still inn nivået eller valgene du vil ha, og lag ferske oppgaver hver gang du skriver ut.",
+            "Velg et emne, still inn nivået eller valgene du vil ha, og lag så mange ferske ark du trenger.",
         ],
         sections: {
             arithmetic: "Regning",

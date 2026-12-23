@@ -7,6 +7,6 @@ prerequisites:
   - "Oppstilt multiplikasjon av tosifrede tall."
 learning:
   - "Finne 10 % ved å dele på 10, og 50 % ved å halvere."
-  - "Bygge prosenter som 20 %, 25 % og 75 % av halve, fjerdedeler og tideler."
+  - "Bygge prosenter som 20 %, 25 % og 75 % av halvdeler, fjerdedeler og tideler."
   - "Gange prosenttallet med tallet, og dele på 100 ved å flytte kommaet to plasser mot venstre."
 ---
