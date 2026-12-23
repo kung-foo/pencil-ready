@@ -1,6 +1,6 @@
 ---
 title: "Faktorpar"
-summary: "Skriv opp alle par av hele tall som ganget sammen blir et gitt tall."
+summary: "Skriv opp alle par av positive hele tall som ganget sammen blir et gitt tall."
 prerequisites:
   - "Gangetabellen opp til $10 · 10$."
   - "Divisjon med rest, for å sjekke om et tall går opp."

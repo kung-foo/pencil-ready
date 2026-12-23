@@ -1,6 +1,6 @@
 ---
 title: "Forkorting av brøk"
-summary: "Skriv hver brøk på enklest mulig form, og gjør uekte brøker om til blandede tall."
+summary: "Skriv hver brøk på enklest mulig form, og gjør uekte brøker om til hele eller blandede tall."
 prerequisites:
   - "Å lese en brøk som teller over nevner."
   - "Gangetabellen og største felles faktor."
