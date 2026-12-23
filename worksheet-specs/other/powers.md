@@ -4,7 +4,6 @@
 
 * Read power notation and rewrite it as repeated multiplication
 * Know that x⁰ = 1 (for x > 0)
-* Know what 0⁰ is
 
 ## Dependencies
 
@@ -32,7 +31,7 @@ solved:   3⁴ = 3 · 3 · 3 · 3
 
 ## Notes
 
-* 0⁰ = 1 in the answer key
+* 0⁰ is excluded
 * x⁰ and x¹ solve on one row (5⁰ = 1, 5¹ = 5); every other power
   writes out the multiplication first
 * Level 2 tops out at 8⁵ = 32768, on purpose: it's multi-digit

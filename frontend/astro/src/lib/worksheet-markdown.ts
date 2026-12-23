@@ -14,6 +14,7 @@
 // `UPDATE_OPENAPI=1 cargo test -p pencil-ready-server openapi_snapshot`.
 
 import spec from "@/data/openapi.json";
+import { t } from "@/i18n";
 import {
     LOCALES,
     SITE_ORIGIN,
@@ -148,6 +149,7 @@ export function markdownPath(kind: WorksheetKind): string {
 export async function buildWorksheetMarkdown(
     kind: WorksheetKind,
 ): Promise<string> {
+    const ui = t("en");
     const info = (await getWorksheetInfo("en"))[kind];
     const page = absoluteUrl(`/worksheets/${kind}/`);
     const endpoint = `${SITE_ORIGIN}/api/worksheets/${kind}`;
@@ -167,11 +169,11 @@ export async function buildWorksheetMarkdown(
         `# ${info.title}`,
         `> ${toPlainText(info.summary)}`,
         `A free printable math worksheet from Pencil Ready. Set it up and print it at ${page}.`,
-        "## Know before you start",
+        `## ${ui.worksheet.knowBefore}`,
         linkWorksheetList(info.prerequisites, kind, "en")
             .map((pieces) => `- ${piecesToMarkdown(pieces)}`)
             .join("\n"),
-        "## With mastery, the student can",
+        `## ${ui.worksheet.withMastery}`,
         info.learning.map((l) => `- ${toPlainText(l)}`).join("\n"),
         "## Generate the PDF",
         `\`GET ${endpoint}\` returns the worksheet as a PDF. Every option is a query parameter; leave one out to get its default. The same \`seed\` with the same options always gives the same worksheet.`,

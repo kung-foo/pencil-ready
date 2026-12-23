@@ -15,7 +15,7 @@ export const en = {
         homeTitle: "Pencil Ready — printable math worksheets",
         /** Meta description: 25–160 characters (checked in Layout). */
         homeDescription:
-            "Free printable math worksheets for 1st–6th grade: addition, subtraction, multiplication, long division, fractions and equations. Pick a level, print the PDF.",
+            "Free printable math worksheets for 1st–6th grade: addition, subtraction, multiplication, long division, fractions, and equations. Pick a level, print the PDF.",
         aboutTitle: "About — Pencil Ready",
         aboutDescription:
             "Pencil Ready is a free, ad-free math worksheet generator for primary-school students. Configure a worksheet, download as PDF, print.",
@@ -54,7 +54,7 @@ export const en = {
         heading: "Printable math worksheets",
         intro: [
             "Master math the old-fashioned way: with handwritten drills. No need for an iPad or AI. Just print the problems you want to practice and pick up a pencil.",
-            "Customize any worksheet to meet the math category, grade level, or difficulty you need. Generate new worksheets with new problems as many times as you need them.",
+            "Pick a topic, set the level or options you want, and generate fresh problems every time you print.",
         ],
         sections: {
             arithmetic: "Arithmetic",
@@ -75,7 +75,7 @@ export const en = {
         breadcrumbLabel: "Breadcrumb",
         aboutThis: "About this worksheet",
         knowBefore: "Know before you start",
-        withMastery: "With mastery, the student can",
+        withMastery: "After this, the student can",
         /** JSON-LD `LearningResource.name`. */
         resourceName: "{title} worksheet",
     },

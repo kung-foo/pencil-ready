@@ -1,13 +1,13 @@
 ---
 title: "Long division"
 published: 2026-12-21
-summary: "Divide larger numbers step by step with the divide, multiply, subtract, bring-down cycle."
+summary: "Divide multi-digit numbers by a single digit, step by step, with or without remainders."
 prerequisites:
-  - "Simple division from the times tables."
-  - "Multi-digit subtraction with borrowing."
-  - "Keeping columns aligned down the page."
+  - "Times tables and basic division."
+  - "Column subtraction with borrowing."
+  - "Place value up to thousands."
 learning:
-  - "Run the four-step cycle — divide, multiply, subtract, bring down."
-  - "Decide the first quotient digit by asking whether the divisor fits the leading digits."
-  - "Track the remainder column by column, ending at zero or a final remainder."
+  - "Work through the long-division cycle: divide, multiply, subtract, and bring down."
+  - "Find the first quotient digit using the leading digits of the dividend."
+  - "Write a leftover value as a remainder when a number does not divide evenly."
 ---

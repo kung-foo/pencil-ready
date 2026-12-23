@@ -2271,6 +2271,9 @@ fn validate_worksheet_params(params: &WorksheetParams) -> Result<()> {
             if exponent.max > powers::MAX_EXPONENT {
                 bail!("exponent must be at most {}, got {exponent}", powers::MAX_EXPONENT);
             }
+            if base.max == 0 && exponent.max == 0 {
+                bail!("0⁰ is excluded; widen the base or exponent range");
+            }
             if powers::pool_size(*base, *exponent) == 0 {
                 bail!(
                     "no powers with base {base} and exponent {exponent} have an answer \

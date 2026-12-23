@@ -3,11 +3,10 @@ title: "Fraction multiplication"
 published: 2026-12-21
 summary: "Multiply a whole number by a proper fraction, with every answer a whole number."
 prerequisites:
-  - "Multi-digit multiplication."
   - "Reading a fraction as a numerator over a denominator."
-  - "Simple division, including spotting when a product divides evenly."
+  - "Times tables and basic division."
+  - "Column multiplication, for larger whole numbers."
 learning:
-  - "Multiply across — the whole times the numerator, over the denominator."
-  - "Simplify to a whole number once the denominator divides the numerator."
-  - "Recognize which whole-and-fraction pairs give a clean answer."
+  - "Multiply a whole number by the numerator, then divide by the denominator."
+  - "Simplify the result to a whole number."
 ---

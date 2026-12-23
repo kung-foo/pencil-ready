@@ -1,13 +1,12 @@
 ---
 title: "Prime factorization"
 published: 2026-12-21
-summary: "Write a number as a product of primes by drawing a factor tree: split it into two factors, and keep splitting until every branch ends in a prime."
+summary: "Break a composite number into a product of primes using a factor tree."
 prerequisites:
-  - "Factor pairs: splitting a number into two factors."
-  - "Knowing the primes up to about 50."
-  - "Times-table fluency."
+  - "Factor pairs, to split a number into two factors."
+  - "Prime numbers up to 50 and times tables."
 learning:
-  - "Draw a factor tree and circle the prime at the end of each branch."
-  - "Write the number as the product of those primes, smallest first: $24 = 2 × 2 × 2 × 3$."
-  - "See that any first split gives the same primes in the end."
+  - "Draw a factor tree until every branch ends in a prime."
+  - "Write the number as a product of primes from smallest to largest, such as $24 = 2 × 2 × 2 × 3$."
+  - "See that any starting split leads to the same prime factors."
 ---
