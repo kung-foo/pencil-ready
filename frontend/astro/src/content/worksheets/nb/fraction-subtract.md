@@ -1,12 +1,12 @@
 ---
 title: "Subtraksjon med brøk"
-summary: "Trekk en brøk fra en annen og skriv svaret på enklest mulig form, fra samme nevner til å finne en felles nevner."
+summary: "Trekk to brøker fra hverandre med lik eller ulik nevner, og skriv svaret på enklest mulig form."
 prerequisites:
-  - "Likeverdige brøker: å skrive om en brøk med større nevner."
-  - "Gangetabellen, for å finne et felles multiplum."
+  - "Likeverdige brøker, for å utvide en brøk til en større nevner."
+  - "Gangetabellen, for å finne fellesnevner."
   - "Forkorting av brøk."
 learning:
-  - "Trekke fra brøker med samme nevner ved å trekke fra tellerne."
-  - "Finne en felles nevner og skrive om begge brøkene med den."
-  - "Forkorte differansen så langt det går."
+  - "Trekke fra brøker med lik nevner ved å trekke fra tellerne."
+  - "Finne fellesnevner og utvide én eller begge brøkene."
+  - "Skrive differansen på enklest mulig form."
 ---

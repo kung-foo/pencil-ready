@@ -1,12 +1,10 @@
 ---
 title: "Regnerekkefølge"
-summary: "Regn ut uttrykk med `+`, `−`, `·` og `:`, der parenteser går foran den vanlige rekkefølgen."
+summary: "Regn ut uttrykk med `+`, `−`, `·` og `:`, der parenteser regnes ut først."
 prerequisites:
-  - "Addisjon, subtraksjon, multiplikasjon og divisjon med ensifrede tall."
-  - "Å lese et uttrykk fra venstre mot høyre."
-  - "Regning med to tall om gangen, før man tar med et tredje."
+  - "Gangetabellen, enkel divisjon, og addisjon og subtraksjon opp til 100."
 learning:
-  - "Bruke regnerekkefølgen — `·` og `:` før `+` og `−`."
-  - "Regne fra venstre mot høyre innenfor samme nivå."
-  - "Regne ut det som står i parentes først."
+  - "Regne ut `·` og `:` før `+` og `−`."
+  - "Regne fra venstre mot høyre mellom regnearter med samme prioritet."
+  - "Regne ut det som står inne i parenteser først."
 ---

@@ -63,12 +63,6 @@ too; this is where the shared fix and the overall picture live.
   more overflow: a panic in debug builds
   (`--digits 5 --decimal-places 4 --multiplier-max 99 --bottom-decimal-places 4`),
   likely a silently wrong answer in release. Validate the total.
-* [bug] **Level examples that can't occur.** Label examples must be
-  problems the level can actually print: algebra-two-step (`4x + 7`
-  vs the printed `(4 · x) + 7`), decimal-multiply level 3
-  (`2.5 × 0.3`), percent-of level 1 (`10% of 240`, bases stop at 200).
-  Fix in `frontend/astro/src/i18n/ui/en.ts` and `nb.ts`; check all
-  examples when touching levels.
 * [docs] **WORKSHEETS.md gaps.** No sections for decimal-add,
   decimal-subtract, decimal-multiply, mean, algebra-one-step,
   order-of-ops, fraction-equiv. The Constraints section is stale (says

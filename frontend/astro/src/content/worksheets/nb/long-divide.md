@@ -1,12 +1,12 @@
 ---
 title: "Lang divisjon"
-summary: "Del store tall steg for steg: del, gang, trekk fra og flytt ned."
+summary: "Del flersifrede tall på et ensifret tall steg for steg, med eller uten rest."
 prerequisites:
-  - "Enkel divisjon fra gangetabellen."
-  - "Subtraksjon med låning med flere sifre."
-  - "Å holde kolonnene rett under hverandre nedover arket."
+  - "Gangetabellen og enkel divisjon."
+  - "Subtraksjon med låning."
+  - "Plassverdi opp til tusener."
 learning:
-  - "Gjennomføre de fire stegene — del, gang, trekk fra, flytt ned."
-  - "Finne første siffer i svaret ved å se om divisoren går opp i de første sifrene."
-  - "Holde orden på resten kolonne for kolonne, til den blir null eller en endelig rest."
+  - "Gjennomføre de fire stegene i lang divisjon: del, gang, trekk fra og flytt ned."
+  - "Finne første siffer i svaret ved å bruke de første sifrene i dividenden."
+  - "Skrive det som blir til overs som rest når stykket ikke går opp."
 ---

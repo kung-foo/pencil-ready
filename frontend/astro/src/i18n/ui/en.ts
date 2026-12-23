@@ -95,7 +95,6 @@ export const en = {
             using: "Using the worksheets",
             inside: "What's inside",
             openSource: "Open source",
-            next: "What's next",
             credits: "Credits",
         },
         back: "← Back to worksheets",
@@ -218,7 +217,7 @@ export const en = {
             },
         ],
         "percent-of": [
-            { label: "10% and 50%", example: "10% of 240 = 24" },
+            { label: "10% and 50%", example: "10% of 140 = 14" },
             { label: "20%, 25% and 75%", example: "25% of 84 = 21" },
             {
                 label: "Any percent, decimal answers",
@@ -263,8 +262,8 @@ export const en = {
             { label: "4-digit, with remainders", example: "5432 ÷ 7" },
         ],
         "algebra-two-step": [
-            { label: "Smaller values", example: "4x + 7 = 31" },
-            { label: "Larger values", example: "8x + 37 = 109" },
+            { label: "Smaller values", example: "(4 · x) + 7 = 31" },
+            { label: "Larger values", example: "(8 · x) + 37 = 109" },
         ],
         "algebra-one-step": [
             { label: "Plus & minus", example: "x + 7 = 12" },
@@ -274,7 +273,7 @@ export const en = {
         "decimal-multiply": [
             { label: "Tenths × whole", example: "2.5 × 3" },
             { label: "Hundredths × whole", example: "1.23 × 4" },
-            { label: "Decimal × decimal", example: "2.5 × 0.3" },
+            { label: "Decimal × decimal", example: "4.7 × 5.6" },
         ],
         "order-of-ops": [
             { label: "Two operations", example: "5 + 6 × 2" },

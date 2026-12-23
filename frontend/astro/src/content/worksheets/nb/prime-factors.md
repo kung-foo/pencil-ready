@@ -1,12 +1,11 @@
 ---
 title: "Primtallsfaktorisering"
-summary: "Skriv et tall som et produkt av primtall ved å tegne et faktortre: del det i to faktorer, og fortsett til hver gren ender i et primtall."
+summary: "Skriv et sammensatt tall som et produkt av primtall ved å bruke et faktortre."
 prerequisites:
-  - "Faktorpar: å dele et tall i to faktorer."
-  - "Å kjenne primtallene opp til omtrent 50."
-  - "Gangetabellen."
+  - "Faktorpar, for å dele et tall i to faktorer."
+  - "Primtallene opp til 50 og gangetabellen."
 learning:
-  - "Tegne et faktortre og ringe rundt primtallet på enden av hver gren."
-  - "Skrive tallet som produktet av primtallene, de minste først: $24 = 2 · 2 · 2 · 3$."
-  - "Se at man ender med de samme primtallene uansett hvordan man deler først."
+  - "Tegne et faktortre til hver gren ender i et primtall."
+  - "Skrive tallet som et produkt av primtall fra minst til størst, som $24 = 2 · 2 · 2 · 3$."
+  - "Se at alle måter å dele opp tallet på gir de samme primfaktorene."
 ---

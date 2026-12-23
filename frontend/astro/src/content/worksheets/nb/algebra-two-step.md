@@ -1,12 +1,11 @@
 ---
 title: "Likninger i to steg"
-summary: "Løs $ax + b = c$, først ved å fjerne konstanten og deretter koeffisienten."
+summary: "Løs tostegslikninger for $x$ ved å løse addisjon eller subtraksjon før multiplikasjon."
 prerequisites:
-  - "Regnefakta for addisjon, subtraksjon, multiplikasjon og divisjon."
-  - "En bokstav som plassholder for et ukjent tall."
-  - "Likninger i ett steg, og motsatte regneoperasjoner."
+  - "Likninger i ett steg og motsatte regnearter."
+  - "Addisjon, subtraksjon, gangetabellen og divisjon."
 learning:
-  - "Oppheve regneoperasjonene i motsatt rekkefølge — trekke fra konstanten, så dele på koeffisienten."
-  - "Holde likningen i balanse — gjøre det samme på begge sider."
-  - "Lese tre former — $(ax) + b = c$, $b + (ax) = c$ og $(ax) − b = c$."
+  - "Oppheve regneartene i motsatt rekkefølge: fjerne konstanten først, og deretter dele på koeffisienten."
+  - "Holde likningen i balanse ved å gjøre det samme på begge sider."
+  - "Løse alle tre typene: $(a · x) + b = c$, $b + (a · x) = c$ og $(a · x) − b = c$."
 ---
