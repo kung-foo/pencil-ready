@@ -1,12 +1,10 @@
 ---
 title: "Subtraksjon med desimaltall"
-summary: "Trekk fra desimaltall i oppstilling, med kommaene rett under hverandre."
+summary: "Trekk desimaltall fra hverandre i oppstilling, med kommaene rett under hverandre."
 prerequisites:
-  - "Subtraksjon med låning med hele tall."
-  - "Addisjon med desimaltall, og å stille opp kommaene."
-  - "Å lese et desimaltall som tideler og hundredeler etter kommaet."
+  - "Subtraksjon med låning."
+  - "Addisjon med desimaltall, og plassverdi for tideler og hundredeler."
 learning:
-  - "Stille kommaene rett under hverandre før noe trekkes fra."
+  - "Stille kommaene rett under hverandre slik at like plassverdier står i samme kolonne."
   - "Låne mellom kolonnene, også over kommaet."
-  - "Lese svaret som et desimaltall og ikke som et helt tall."
 ---

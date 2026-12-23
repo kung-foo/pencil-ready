@@ -1,12 +1,12 @@
 ---
 title: "Addisjon med brøk"
-summary: "Legg sammen to brøker og skriv svaret på enklest mulig form, fra samme nevner til å finne en felles nevner."
+summary: "Legg sammen to brøker med lik eller ulik nevner, og skriv svaret på enklest mulig form."
 prerequisites:
-  - "Likeverdige brøker: å skrive om en brøk med større nevner."
-  - "Gangetabellen, for å finne et felles multiplum."
+  - "Likeverdige brøker, for å utvide en brøk til en større nevner."
+  - "Gangetabellen, for å finne fellesnevner."
   - "Forkorting av brøk, og å gjøre om uekte brøker til blandede tall."
 learning:
-  - "Legge sammen brøker med samme nevner ved å legge sammen tellerne."
-  - "Finne en felles nevner og skrive om begge brøkene med den."
-  - "Forkorte summen, og skrive et svar større enn 1 som blandet tall."
+  - "Legge sammen brøker med lik nevner ved å legge sammen tellerne."
+  - "Finne fellesnevner og utvide én eller begge brøkene."
+  - "Forkorte summen, og skrive uekte svar som hele tall eller blandede tall."
 ---

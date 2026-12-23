@@ -1,12 +1,10 @@
 ---
 title: "Divisjon"
-summary: "Bruk gangetabellen baklengs — når du kjenner produktet og én faktor, finn den andre."
+summary: "Del tall som går opp uten rest, med ensifrede divisorer."
 prerequisites:
-  - "Gangetabellen opp til minst $10 · 10$."
-  - "Multiplikasjon og divisjon som motsatte regneoperasjoner."
-  - "Å dele en mengde i like store grupper."
+  - "Gangetabellen opp til $10 · 10$."
+  - "Divisjon som å dele i like store grupper."
 learning:
-  - "Lese en divisjon som hvor mange ganger ett tall går opp i et annet."
-  - "Hente svaret rett fra en gangetabell eleven kan."
-  - "Regne med stykker som går opp — grunnlaget for lang divisjon."
+  - "Finne svaret ved å bruke det tilhørende gangestykket."
+  - "Løse delestykker som går opp med ensifrede divisorer."
 ---

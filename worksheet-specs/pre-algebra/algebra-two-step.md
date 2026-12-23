@@ -31,9 +31,9 @@ working; the left-hand sides are left for the student.
 ## Levels
 
 * Level 1: Smaller values: a from 2 to 9, b from 1 to 20, x from 0 to 15,
-  forms mixed (e.g. 4x + 7 = 31)
+  forms mixed (e.g. (4 · x) + 7 = 31)
 * Level 2: Larger values: a from 2 to 12, b from 1 to 50, x from 0 to 30,
-  forms mixed (e.g. 8x + 37 = 109)
+  forms mixed (e.g. (8 · x) + 37 = 109)
 
 ## Options
 
@@ -57,8 +57,6 @@ working; the left-hand sides are left for the student.
 ## TODO
 
 * [idea] Implicit, mix forms and variable aren't in the configurator
-* [bug] The level examples are written 4x + 7 = 31, but the sheet prints
-  (4 · x) + 7 = 31 (implicit is off at every level)
 * [idea] The API allows b = 0 (b range 0–99), which collapses to a one-step
   problem
 * [bug] Short pools aren't padded with duplicates, unlike most sheets

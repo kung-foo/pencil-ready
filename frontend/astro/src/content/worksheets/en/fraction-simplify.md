@@ -1,7 +1,7 @@
 ---
 title: "Fraction simplification"
 published: 2026-12-21
-summary: "Rewrite each fraction in simplest form, converting improper fractions to mixed numbers."
+summary: "Rewrite each fraction in simplest form, converting improper fractions to whole or mixed numbers."
 prerequisites:
   - "Reading a fraction as a numerator over a denominator."
   - "Times tables and greatest common factor."

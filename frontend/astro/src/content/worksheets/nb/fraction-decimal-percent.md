@@ -1,12 +1,12 @@
 ---
 title: "Brøk, desimaltall og prosent"
-summary: "Skriv samme tall på tre måter: som brøk, desimaltall og prosent, der én av dem er gitt."
+summary: "Skriv et tall som brøk, desimaltall og prosent, der én av formene er gitt."
 prerequisites:
-  - "Plassverdi til hundredeler (og tusendeler på øverste nivå)."
-  - "Likeverdige brøker: å skrive om en brøk med 10, 100 eller 1000 som nevner."
+  - "Plassverdi til hundredeler og tusendeler."
+  - "Likeverdige brøker, for å utvide en brøk til nevner 10, 100 eller 1000."
   - "Forkorting av brøk."
 learning:
-  - "Lese et desimaltall som en brøk med 10, 100 eller 1000 som nevner, og forkorte den."
-  - "Gjøre om en brøk til desimaltall ved å skrive den om med 10, 100 eller 1000 som nevner."
-  - "Gå mellom desimaltall og prosent: prosent betyr hundredeler."
+  - "Skrive et desimaltall som en brøk med 10, 100 eller 1000 som nevner, og forkorte den."
+  - "Gjøre om en brøk til desimaltall ved å utvide den til nevner 10, 100 eller 1000."
+  - "Regne om mellom desimaltall og prosent ved å bruke at prosent betyr hundredeler."
 ---

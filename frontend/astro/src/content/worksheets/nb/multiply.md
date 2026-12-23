@@ -1,12 +1,11 @@
 ---
 title: "Multiplikasjon"
-summary: "Gang flersifrede tall med delprodukter, én rad for hvert siffer i den andre faktoren."
+summary: "Gang flersifrede tall i oppstilling, med ett delprodukt for hvert siffer."
 prerequisites:
-  - "Den lille gangetabellen, minst 0–10."
+  - "Gangetabellen fra 0 til 10."
   - "Addisjon med mente."
-  - "Multiplikasjon som gjentatt addisjon."
 learning:
   - "Skrive ett delprodukt for hvert siffer i den andre faktoren."
-  - "Flytte hvert delprodukt én plass mot venstre for hvert nytt siffer."
+  - "Flytte hvert neste delprodukt én plass lenger mot venstre."
   - "Legge sammen delproduktene til det endelige svaret."
 ---

@@ -14,7 +14,7 @@ English on purpose, in every locale.
 | Where | What |
 |---|---|
 | `src/i18n/ui/nb.ts` | All UI strings: page titles/descriptions, header, footer, homepage, worksheet page, 404, About headings, language selector, configurator labels, level names and examples |
-| `src/content/worksheets/nb/*.md` | Help text for all 18 worksheets (title, summary, prerequisites, learning goals) |
+| `src/content/worksheets/nb/*.md` | Help text for all 29 worksheets (title, summary, prerequisites, learning goals) |
 | `src/components/about/AboutNb.astro` | About page prose |
 | `crates/core/src/meta.rs` (`title_nb`, `instructions_nb`) | Worksheet titles and instruction lines printed on the PDFs |
 | `crates/core/src/i18n.rs` (`NB`) | PDF chrome: Navn/Dato, Fasit, Oppgaver, footer, PDF metadata, `rest` remainder prefix, `snitt =` mean label |
@@ -26,14 +26,13 @@ English on purpose, in every locale.
   school starts a year earlier relative to US grades). Check it matches
   the worksheets' actual level.
 - **Long division:** titled "Lang divisjon". Some textbooks avoid the
-  term. The worksheets still use the US bracket layout. A Norwegian
-  `852 : 4 = 213` layout is planned separately.
+  term. Norwegian defaults to the `852 : 4 = 213` one-line layout, with
+  the US bracket available via the Layout toggle.
 - **Remainder:** printed as `rest 3` (US: `r=3`).
 - **Mean answer slot:** `snitt =` rather than `gjennomsnitt =`, which
   doesn't fit under the addition stack.
 - **Drills:** "Gangetrening" / "Divisjonstrening"; homepage section "Pugg".
-- **"Seed":** translated literally as "Frø". It's a technical control,
-  so a parent may not recognize it in either language.
+- **"Worksheet code" (seed):** translated as "Arkkode".
 - **Mastery heading:** "Når dette sitter, kan eleven …", with learning
   goals written as bare infinitives that complete it.
 - **Student name placeholder:** "f.eks. Mattehesten" (US: "Math Hippo").

@@ -45,7 +45,7 @@ export const nb: UiStrings = {
         heading: "Matteark til utskrift",
         intro: [
             "Lær matte på den gammeldagse måten: med blyant og papir. Du trenger verken iPad eller KI. Skriv ut oppgavene du vil øve på, og finn fram blyanten.",
-            "Tilpass hvert ark etter emne, trinn eller vanskelighetsgrad. Lag nye ark med nye oppgaver så mange ganger du trenger.",
+            "Velg et emne, still inn nivået eller valgene du vil ha, og lag så mange ferske ark du trenger.",
         ],
         sections: {
             arithmetic: "Regning",
@@ -85,7 +85,6 @@ export const nb: UiStrings = {
             using: "Bruk av arkene",
             inside: "Hva som ligger bak",
             openSource: "Åpen kildekode",
-            next: "Hva kommer",
             credits: "Takk til",
         },
         back: "← Tilbake til mattearkene",
@@ -201,7 +200,7 @@ export const nb: UiStrings = {
             },
         ],
         "percent-of": [
-            { label: "10 % og 50 %", example: "10 % av 240 = 24" },
+            { label: "10 % og 50 %", example: "10 % av 140 = 14" },
             { label: "20 %, 25 % og 75 %", example: "25 % av 84 = 21" },
             {
                 label: "Alle prosenter, svar med desimaler",
@@ -246,8 +245,8 @@ export const nb: UiStrings = {
             { label: "Firesifret, med rest", example: "5432 : 7" },
         ],
         "algebra-two-step": [
-            { label: "Mindre tall", example: "4x + 7 = 31" },
-            { label: "Større tall", example: "8x + 37 = 109" },
+            { label: "Mindre tall", example: "(4 · x) + 7 = 31" },
+            { label: "Større tall", example: "(8 · x) + 37 = 109" },
         ],
         "algebra-one-step": [
             { label: "Pluss og minus", example: "x + 7 = 12" },
@@ -257,7 +256,7 @@ export const nb: UiStrings = {
         "decimal-multiply": [
             { label: "Tideler · helt tall", example: "2,5 · 3" },
             { label: "Hundredeler · helt tall", example: "1,23 · 4" },
-            { label: "Desimaltall · desimaltall", example: "2,5 · 0,3" },
+            { label: "Desimaltall · desimaltall", example: "4,7 · 5,6" },
         ],
         "order-of-ops": [
             { label: "To regneoperasjoner", example: "5 + 6 · 2" },

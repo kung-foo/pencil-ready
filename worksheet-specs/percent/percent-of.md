@@ -61,14 +61,8 @@ solved:   37% of 48 = 17.76
 * 2 columns of 3. If the pool is smaller than the page, some problems
   repeat
 
-## Open questions
-
-* The Level 1 label example is 10% of 240, but Level 1 bases stop at
-  200
-
 ## TODO
 
-* [bug] Fix the Level 1 label example (en and nb)
 * [idea] A level between 2 and 3: other whole-number percents (5%, 15%, 35%)
   on friendly bases
 * [idea] 100% is accepted by the API but trivial; consider capping at 99

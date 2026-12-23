@@ -58,8 +58,6 @@ multiplier (2.5 × 3) there's a single answer row.
 
 ## Open questions
 
-* The Level 3 label example is 2.5 × 0.3, but its multiplier never goes
-  below 1.0
 * Multiplier 0 to 0 with a whole multiplier leaves no problems (× 0 is
   skipped); the API rejects it with "no problems fit these settings"
 * Large settings (5 digits, 4 places, multiplier up to 99.9999)
@@ -68,8 +66,6 @@ multiplier (2.5 × 3) there's a single answer row.
 
 ## TODO
 
-* [bug] Fix the Level 3 example (en and nb), or let Level 3 multipliers go
-  below 1
 * [bug] Reject settings that overflow the product
 * [idea] A level for × 10 / × 100 / × 0.1 (moving the point)
 * [docs] Update stale comments: the `DecimalMultiply` doc in core says

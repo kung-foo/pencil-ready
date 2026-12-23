@@ -1,12 +1,12 @@
 ---
 title: "Vinkler i en trekant"
-summary: "Finn den ukjente vinkelen i en trekant: legg sammen de to vinklene du kjenner, og trekk summen fra 180°."
+summary: "Finn den ukjente vinkelen i en trekant ved å trekke de to kjente vinklene fra 180°."
 prerequisites:
-  - "Oppstilling med addisjon og subtraksjon av tresifrede tall."
+  - "Oppstilt addisjon og subtraksjon med tresifrede tall."
   - "At vinkelsummen i en trekant er 180°."
-  - "At en liten firkant i et hjørne betyr en rett vinkel (90°)."
+  - "Firkantmerket for en rett vinkel på 90°."
 learning:
-  - "Finne en ukjent vinkel som 180° minus summen av de to andre."
-  - "Kjenne igjen en rett vinkel på firkanten, uten tall ved siden av."
+  - "Finne en ukjent vinkel ved å trekke de to andre fra 180°."
+  - "Kjenne igjen en rett vinkel på 90° ut fra firkantmerket alene."
   - "Kontrollere svaret ved å legge sammen alle tre vinklene til 180°."
 ---

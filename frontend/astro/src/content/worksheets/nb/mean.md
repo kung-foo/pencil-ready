@@ -1,12 +1,12 @@
 ---
 title: "Gjennomsnitt"
-summary: "Finn gjennomsnittet av en tallrekke — legg sammen tallene, og del på hvor mange det er."
+summary: "Finn gjennomsnittet av et tallsett ved å legge sammen tallene og dele på antallet."
 prerequisites:
-  - "Addisjon med mente, med tre eller fire tall om gangen."
+  - "Addisjon med mente med tre eller flere tall."
   - "Lang divisjon med ensifret divisor."
-  - "Å lese desimaltall med én desimal, for de lengste tallrekkene."
+  - "Addisjon med desimaltall, og å dele tideler på et helt tall."
 learning:
-  - "Regne i riktig rekkefølge — summere alt før man deler."
-  - "Dele på hvor mange tall det er, ikke på et av tallene i rekken."
-  - "Sjekke at gjennomsnittet ligger midt i tallene, noe som avslører de fleste feil."
+  - "Legge sammen alle verdiene i tallsettet før man deler."
+  - "Dele summen på hvor mange verdier det er i settet."
+  - "Kontrollere at gjennomsnittet ligger mellom det minste og det største tallet."
 ---

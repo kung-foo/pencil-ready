@@ -1,12 +1,11 @@
 ---
 title: "Multiplikasjon med desimaltall"
-summary: "Gang et desimaltall med et helt tall eller med et annet desimaltall, og sett kommaet riktig."
+summary: "Gang et desimaltall med et helt tall eller et annet desimaltall, og sett kommaet riktig."
 prerequisites:
-  - "Den lille gangetabellen."
-  - "Oppstilt multiplikasjon med hele tall."
-  - "Plassverdi i desimaltall — tideler og hundredeler."
+  - "Oppstilt multiplikasjon og gangetabellen."
+  - "Plassverdi for tideler og hundredeler."
 learning:
-  - "Gange som om begge tallene var hele, og så sette kommaet."
-  - "Telle desimaler — svaret har like mange som begge faktorene til sammen."
-  - "Sjekke om svaret er rimelig — $2,5 · 3$ blir omtrent 7, ikke 75 eller 0,75."
+  - "Gange som om begge tallene var hele, og deretter sette kommaet."
+  - "Telle antall desimaler i begge faktorene til sammen for å plassere kommaet."
+  - "Gjøre et overslag for å kontrollere hvor kommaet skal stå."
 ---
